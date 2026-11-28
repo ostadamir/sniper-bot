@@ -31,7 +31,7 @@ MAX_DAILY_LOSS_PERCENT = 70.0
 
 # ===== تنظیمات ریسک‌فری =====
 RF_AUTO_FRAC = 0.50       # خودکار: ۵۰٪ مسیر ورود تا TP2
-RF_MANUAL_FRAC = 0.30     # دستی/بقیه: ۳۰٪ مسیر ورود تا تارگت فعلی روی صرافی
+RF_MANUAL_FRAC = 0.28     # دستی/بقیه: ۲۸٪ مسیر ورود تا تارگت فعلی روی صرافی
 RF_NO_TP_RR = 3.0         # بدون تارگت: تارگت فرضی = ۳ برابر فاصله ورود تا استاپ
 RF_FALLBACK_PCT = 0.70    # اگر نه تارگت بود نه استاپ: ۰.۷۰٪ حرکت قیمت
 RF_MIN_MOVE_PCT = 0.20    # کف حرکت (تا استاپ پشت قیمت بماند و کارمزد پوشش داده شود)
@@ -192,7 +192,7 @@ def rf_trigger_price(state, pos_id, entry, is_long, cur_tp, cur_sl=0):
     return entry * (1 + g * move_pct / 100)
 
 # ===== تشخیص تغییر دستی استاپ توسط کاربر =====
-def detect_user_sl(state, pos_id, key_base, cur_sl, price):
+def detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto=False):
     """اگر استاپ در صرافی با آخرین مقداری که ربات می‌دانسته فرق کند، یعنی کاربر دستی تغییر داده؛
     از آن لحظه ربات دیگر استاپ/تارگت آن پوزیشن را تغییر نمی‌دهد."""
     track = state.setdefault("sl_track", {})
@@ -208,6 +208,15 @@ def detect_user_sl(state, pos_id, key_base, cur_sl, price):
         return False
     tol = max(1e-8, price * 2e-4)
     if abs(cur_sl - tr["v"]) > tol:
+        # هنوز ریسک‌فری نشده (دستی یا خودکار): قفل نمی‌کنیم، فقط با استاپ جدید ادامه می‌دهیم
+        if pos_id not in state.get("rf_done", {}):
+            tr["v"] = cur_sl
+            state.setdefault("sl_edited", {})[pos_id] = True
+            if is_auto:
+                notify(f"✏️ {key_base}: استاپ تغییر کرد. ریسک‌فری هنوز انجام نشده؛ ربات صبر می‌کند تا قیمت به ۵۰٪ مسیر TP2 برسد.")
+            else:
+                notify(f"✏️ {key_base}: استاپ تغییر کرد. ریسک‌فری هنوز انجام نشده؛ ربات صبر می‌کند و با استاپ/تارگت جدید محاسبه می‌کند.")
+            return False
         user[pos_id] = key_base
         notify(f"✋ {key_base}: استاپ را دستی تغییر دادی. از این لحظه ربات دیگر استاپ/تارگت این پوزیشن را تغییر نمی‌دهد. (برگرداندن به ربات: /resume {key_base.replace('_', ' ')})")
         return True
@@ -375,7 +384,7 @@ def new_state(): return {
     "dashboard_id": None, "auto_dashboard_id": None, "check_engine_id": None, 
     "active_errors": {}, "day": None, "day_balance": 0.0,
     "manual_positions": {}, "custom_positions": {}, "rf_done": {},
-    "sl_track": {}, "sl_user": {}
+    "sl_track": {}, "sl_user": {}, "sl_edited": {}
 }
 
 def load_state():
@@ -815,7 +824,9 @@ def manage_positions(state):
         is_long = (side == "LONG")
 
         # 👇 اگر کاربر استاپ را دستی عوض کرده باشد، ربات دیگر دست نمی‌زند
-        locked = detect_user_sl(state, pos_id, key_base, cur_sl, price)
+        is_auto_pos = bool(state["targets"].get(pos_id, {}).get("is_auto"))
+        locked = detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto_pos)
+        edited = pos_id in state.get("sl_edited", {})
         lock_line = "✋ استاپ دستی؛ ربات دست نمی‌زند\n" if locked else ""
 
         # =====================================================================
@@ -894,7 +905,7 @@ def manage_positions(state):
             price_10 = entry + ((margin * 0.10) / size if is_long else -(margin * 0.10) / size)
             tol = max(1e-8, price * 1e-5)
             sl0 = t["sl"]
-            if not locked and (cur_sl == 0 or (t["current_stage"] == 0 and (cur_sl < sl0 - tol if is_long else cur_sl > sl0 + tol))):
+            if not locked and not edited and (cur_sl == 0 or (t["current_stage"] == 0 and (cur_sl < sl0 - tol if is_long else cur_sl > sl0 + tol))):
                 restore = sl0 if t["current_stage"] == 0 else (price_10 if t["current_stage"] >= 2 else entry)
                 if safe_patch(state, pos_id, restore, cur_tp): cur_sl = restore
 
@@ -1033,7 +1044,7 @@ def manage_positions(state):
         manual_unmanaged.append(key_base)
 
     # 👇 پاکسازی علامت ریسک‌فری پوزیشن‌های بسته‌شده
-    for d in ("rf_done", "sl_track", "sl_user"):
+    for d in ("rf_done", "sl_track", "sl_user", "sl_edited"):
         for k in list(state.get(d, {}).keys()):
             if k not in open_keys:
                 del state[d][k]
