@@ -14,18 +14,6 @@
     "custom_positions": {},
     "custom_dashboard_id": 874,
     "rf_done": {},
-    "sl_track": {
-        "2716987302": {
-            "v": 0.9432,
-            "fresh": false
-        },
-        "2716998866": {
-            "v": 63.07,
-            "fresh": false
-        }
-    },
-    "sl_user": {
-        "2716998866": "HYPE_SHORT",
-        "2716987302": "XRP_SHORT"
-    }
+    "sl_track": {},
+    "sl_user": {}
 }
