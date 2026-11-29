@@ -1,25 +1,5 @@
 {
-    "targets": {
-        "2721163613": {
-            "symbol": "XRP",
-            "side": "SHORT",
-            "entry": 0.9535,
-            "sl": 0.95918375,
-            "tp1": 0.9502,
-            "tp2": 0.9469,
-            "tp3": 0.9436,
-            "tp4": 0.9403,
-            "tp5": 0.937,
-            "current_stage": 0,
-            "closed": false,
-            "is_auto": true,
-            "is_isolated": false,
-            "limit_stage": 99,
-            "fail_count": 0,
-            "created": 1795976983.9915411,
-            "missing": 0
-        }
-    },
+    "targets": {},
     "pending": {
         "DOGE_SHORT": [
             {
@@ -56,10 +36,6 @@
     "custom_dashboard_id": 874,
     "rf_done": {},
     "sl_track": {
-        "2721163613": {
-            "v": 0.9533,
-            "fresh": false
-        },
         "2721151158": {
             "v": 0.9527,
             "fresh": false
@@ -67,7 +43,6 @@
     },
     "sl_user": {},
     "sl_edited": {
-        "2721163613": true,
         "2721151158": true
     }
 }
