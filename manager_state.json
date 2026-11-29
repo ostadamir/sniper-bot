@@ -22,7 +22,21 @@
             }
         ]
     },
-    "limit_orders": {},
+    "limit_orders": {
+        "#A544": {
+            "order_id": "2732828641",
+            "symbol": "XRP",
+            "side": "SHORT",
+            "entry": 0.9535,
+            "sl": 0.95918375,
+            "tp1": 0.9502,
+            "tp2": 0.9469,
+            "tp3": 0.9436,
+            "tp4": 0.9403,
+            "tp5": 0.937,
+            "created": 1795974527.3194997
+        }
+    },
     "queue_retries": {},
     "offset": 209535535,
     "dashboard_id": 872,
