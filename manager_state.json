@@ -20,6 +20,26 @@
                 "fail_count": 0,
                 "created": 1795968823.2383902
             }
+        ],
+        "ETH_SHORT": [
+            {
+                "symbol": "ETH",
+                "side": "SHORT",
+                "entry": 1662.99,
+                "sl": 1671.737475,
+                "tp1": 1658.36,
+                "tp2": 1653.74,
+                "tp3": 1649.14,
+                "tp4": 1644.55,
+                "tp5": 1639.97,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1796038477.3176699
+            }
         ]
     },
     "limit_orders": {},
@@ -38,6 +58,10 @@
     "sl_track": {
         "2723842198": {
             "v": 0.1465,
+            "fresh": false
+        },
+        "2724143007": {
+            "v": 1671.737475,
             "fresh": false
         }
     },
