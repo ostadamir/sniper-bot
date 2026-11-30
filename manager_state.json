@@ -37,10 +37,12 @@
     "rf_done": {},
     "sl_track": {
         "2723470328": {
-            "v": 1691.0,
+            "v": 1671.95,
             "fresh": false
         }
     },
     "sl_user": {},
-    "sl_edited": {}
+    "sl_edited": {
+        "2723470328": true
+    }
 }
