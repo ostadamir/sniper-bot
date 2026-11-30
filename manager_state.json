@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "DOGE_SHORT": [
-            {
-                "symbol": "DOGE",
-                "side": "SHORT",
-                "entry": 0.05794,
-                "sl": 0.05835485,
-                "tp1": 0.05767,
-                "tp2": 0.0574,
-                "tp3": 0.05713,
-                "tp4": 0.05686,
-                "tp5": 0.05659,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1795968823.2383902
-            }
-        ],
         "ETH_SHORT": [
             {
                 "symbol": "ETH",
