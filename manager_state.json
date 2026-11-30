@@ -36,10 +36,6 @@
     "custom_dashboard_id": 874,
     "rf_done": {},
     "sl_track": {
-        "2723470328": {
-            "v": 1666.9,
-            "fresh": false
-        },
         "2723842198": {
             "v": 0.1465,
             "fresh": false
@@ -47,7 +43,6 @@
     },
     "sl_user": {},
     "sl_edited": {
-        "2723470328": true,
         "2723842198": true
     }
 }
