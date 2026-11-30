@@ -19,6 +19,24 @@
                 "limit_stage": 99,
                 "fail_count": 0,
                 "created": 1796038477.3176699
+            },
+            {
+                "symbol": "ETH",
+                "side": "SHORT",
+                "entry": 1631.85,
+                "sl": 1640.809625,
+                "tp1": 1626.96,
+                "tp2": 1622.07,
+                "tp3": 1617.18,
+                "tp4": 1612.29,
+                "tp5": 1607.4,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1796072481.9468756
             }
         ],
         "ETH_LONG": [
@@ -55,7 +73,12 @@
     "custom_positions": {},
     "custom_dashboard_id": 874,
     "rf_done": {},
-    "sl_track": {},
+    "sl_track": {
+        "2725889198": {
+            "v": 1640.809625,
+            "fresh": false
+        }
+    },
     "sl_user": {},
     "sl_edited": {}
 }
