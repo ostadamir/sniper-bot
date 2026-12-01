@@ -20,26 +20,6 @@
                 "fail_count": 0,
                 "created": 1796072481.9468756
             }
-        ],
-        "ETH_LONG": [
-            {
-                "symbol": "ETH",
-                "side": "LONG",
-                "entry": 1638.63,
-                "sl": 1628.603425,
-                "tp1": 1644.32,
-                "tp2": 1650.01,
-                "tp3": 1655.69,
-                "tp4": 1661.38,
-                "tp5": 1667.07,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1796055576.4915247
-            }
         ]
     },
     "limit_orders": {},
