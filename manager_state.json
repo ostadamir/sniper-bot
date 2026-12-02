@@ -14,7 +14,12 @@
     "custom_positions": {},
     "custom_dashboard_id": 874,
     "rf_done": {},
-    "sl_track": {},
+    "sl_track": {
+        "2731759704": {
+            "v": 0.0597,
+            "fresh": false
+        }
+    },
     "sl_user": {},
     "sl_edited": {}
 }
