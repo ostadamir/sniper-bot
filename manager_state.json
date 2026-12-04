@@ -13,17 +13,8 @@
     "manual_positions": {},
     "custom_positions": {},
     "custom_dashboard_id": 874,
-    "rf_done": {
-        "2741301603": true
-    },
-    "sl_track": {
-        "2741301603": {
-            "v": 3.27,
-            "fresh": false
-        }
-    },
+    "rf_done": {},
+    "sl_track": {},
     "sl_user": {},
-    "sl_edited": {
-        "2741301603": true
-    }
+    "sl_edited": {}
 }
