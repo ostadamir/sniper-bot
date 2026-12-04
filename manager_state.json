@@ -1,6 +1,27 @@
 {
     "targets": {},
-    "pending": {},
+    "pending": {
+        "ETH_SHORT": [
+            {
+                "symbol": "ETH",
+                "side": "SHORT",
+                "entry": 1564.28,
+                "sl": 1582.3207,
+                "tp1": 1550.14,
+                "tp2": 1535.99,
+                "tp3": 1521.85,
+                "tp4": 1507.7,
+                "tp5": 1493.56,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1796397051.6508896
+            }
+        ]
+    },
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535535,
@@ -14,7 +35,12 @@
     "custom_positions": {},
     "custom_dashboard_id": 874,
     "rf_done": {},
-    "sl_track": {},
+    "sl_track": {
+        "2742826089": {
+            "v": 1582.3207,
+            "fresh": false
+        }
+    },
     "sl_user": {},
     "sl_edited": {}
 }
