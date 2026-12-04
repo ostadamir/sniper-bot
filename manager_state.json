@@ -1,27 +1,6 @@
 {
     "targets": {},
-    "pending": {
-        "ETH_LONG": [
-            {
-                "symbol": "ETH",
-                "side": "LONG",
-                "entry": 1577.57,
-                "sl": 1564.316075,
-                "tp1": 1586.37,
-                "tp2": 1595.18,
-                "tp3": 1603.98,
-                "tp4": 1612.79,
-                "tp5": 1621.59,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1796285321.9272156
-            }
-        ]
-    },
+    "pending": {},
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535535,
