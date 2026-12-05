@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535536,
+    "offset": 209535537,
     "dashboard_id": 944,
     "auto_dashboard_id": 945,
     "check_engine_id": 947,
@@ -11,7 +11,22 @@
     "day": "2026-12-05",
     "day_balance": 45.27784417704179,
     "manual_positions": {},
-    "custom_positions": {},
+    "custom_positions": {
+        "BTC_SHORT": {
+            "symbol": "BTC",
+            "side": "SHORT",
+            "entry": 43700.0,
+            "margin": 10.9,
+            "leverage": 22.0,
+            "sl": 46370.0,
+            "tp1": 40300.0,
+            "tp2": 40100.0,
+            "tp3": 39900.0,
+            "tp4": 38100.0,
+            "stage": 0,
+            "created": 1796498192.857823
+        }
+    },
     "custom_dashboard_id": 946,
     "rf_done": {},
     "sl_track": {
