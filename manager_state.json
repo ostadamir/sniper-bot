@@ -1,6 +1,27 @@
 {
     "targets": {},
-    "pending": {},
+    "pending": {
+        "BTC_SHORT": [
+            {
+                "symbol": "BTC",
+                "side": "SHORT",
+                "entry": 46595.4,
+                "sl": 47152.2885,
+                "tp1": 46237.1,
+                "tp2": 45878.9,
+                "tp3": 45520.6,
+                "tp4": 45162.4,
+                "tp5": 44804.1,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1796572659.672512
+            }
+        ]
+    },
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535539,
