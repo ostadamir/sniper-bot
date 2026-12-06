@@ -11,34 +11,12 @@
     "day": "2026-12-06",
     "day_balance": 37.04012413567689,
     "manual_positions": {},
-    "custom_positions": {
-        "BTC_SHORT": {
-            "symbol": "BTC",
-            "side": "SHORT",
-            "entry": 43700.0,
-            "margin": 10.9,
-            "leverage": 22.0,
-            "sl": 46370.0,
-            "tp1": 41000.0,
-            "tp2": 40100.0,
-            "tp3": 39999.0,
-            "tp4": 39000.0,
-            "stage": 0,
-            "created": 1796500600.5537384
-        }
-    },
+    "custom_positions": {},
     "custom_dashboard_id": 946,
     "rf_done": {},
-    "sl_track": {
-        "2748330093": {
-            "v": 0.0,
-            "fresh": false
-        }
-    },
+    "sl_track": {},
     "sl_user": {},
-    "sl_edited": {
-        "2748330093": true
-    },
+    "sl_edited": {},
     "sig_positions": {},
     "sig_dashboard_id": 951
 }
