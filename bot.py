@@ -39,6 +39,7 @@ USAGE = ("فرمت دستورات:\n"
          "لیمیت خودکار: /auto_limit SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4 #TAG\n"
          "پوزیشن دستی (بدون مدیریت استاپ): /manual SYMBOL SIDE ENTRY MARGIN LEVERAGE\n"
          "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP2): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5\n"
+         "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP1): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 RF1\n"
          "پوزیشن کاستوم (مدیریت استاپ خاص): /custom SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4\n"
          "سیگنال ۲ یا ۳ تارگته (پوزیشن دستی): /sig SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 [TP3]\n"
          "لغو سیگنال: /cancel SYMBOL SIDE\n"
@@ -578,8 +579,13 @@ def handle_manual(state, parts):
     notify(f"👁️ پوزیشن دستی {key} ثبت شد.\nبدون مدیریت استاپ | شامل در سود سبد")
 
 def handle_manual5(state, parts):
+    rf1 = False
+    if parts[-1].upper() == "RF1":
+        rf1 = True
+        parts = parts[:-1]
+        
     if len(parts) < 13:
-        notify("❌ فرمت: /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5"); return
+        notify("❌ فرمت: /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 [RF1]"); return
     symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
     try:
         e = float(parts[3]); margin = float(parts[4]); lev = float(parts[5])
@@ -589,9 +595,10 @@ def handle_manual5(state, parts):
     key = f"{symbol}_{sd}"
     state.setdefault("manual5_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
-        "sl": sl, "tps": tps, "stage": 0, "created": time.time()
+        "sl": sl, "tps": tps, "stage": 0, "rf1": rf1, "created": time.time()
     }
-    notify(f"🖐️ پوزیشن دستی ۵ تارگته {key} ثبت شد.\nریسک‌فری روی TP2 | خارج از سود سبد")
+    rf_text = "TP1" if rf1 else "TP2"
+    notify(f"🖐️ پوزیشن دستی ۵ تارگته {key} ثبت شد.\nریسک‌فری روی {rf_text} | خارج از سود سبد")
 
 def handle_custom(state, parts):
     if len(parts) < 11:
@@ -1103,23 +1110,24 @@ def manage_positions(state):
             if len("\n".join(sig_parts)) + len(card) < 3500: sig_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های دستی ۵ تارگته (/manual5)
+        # 👇 پردازش پوزیشن‌های دستی ۵ تارگته (/manual5) - با قابلیت RF1
         if m5_key:
             c = state["manual5_positions"][m5_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
             
             if not locked and c.get("stage", 0) == 0:
-                tp2_val = c["tps"][1]
-                hit_tp2 = (price >= tp2_val) if is_long else (price <= tp2_val)
+                trigger_tp_idx = 0 if c.get("rf1") else 1
+                tp_val = c["tps"][trigger_tp_idx]
+                hit_tp = (price >= tp_val) if is_long else (price <= tp_val)
                 
-                if not hit_tp2:
+                if not hit_tp:
                     h, l = get_recent_high_low(symbol, c.get("created", now_ts - 3600))
                     if h and l:
-                        hit_tp2 = (h >= tp2_val) if is_long else (l <= tp2_val)
-                        if hit_tp2:
-                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP2 ({tp2_val}) رسیده بود.")
+                        hit_tp = (h >= tp_val) if is_long else (l <= tp_val)
+                        if hit_tp:
+                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP{trigger_tp_idx+1} ({tp_val}) رسیده بود.")
 
-                if hit_tp2:
+                if hit_tp:
                     better = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
                     behind = (is_long and entry < price) or (not is_long and entry > price)
                     if better:
@@ -1127,9 +1135,9 @@ def manage_positions(state):
                     elif behind and safe_patch(state, pos_id, entry, cur_tp):
                         c["stage"] = 1
                         cur_sl = entry
-                        notify(f"🖐️ ریسک‌فری {key_base}: به TP2 رسید، استاپ روی نقطه ورود ({fmt_num(entry)}) قفل شد.")
+                        notify(f"🖐️ ریسک‌فری {key_base}: به TP{trigger_tp_idx+1} رسید، استاپ روی نقطه ورود ({fmt_num(entry)}) قفل شد.")
 
-            stage_txt = "⏳ منتظر TP2" if c.get("stage", 0) == 0 else "✅ ریسک‌فری شده (منتظر TP نهایی صرافی)"
+            stage_txt = f"⏳ منتظر TP{1 if c.get('rf1') else 2}" if c.get("stage", 0) == 0 else "✅ ریسک‌فری شده (منتظر TP نهایی صرافی)"
             emoji = "🟢" if pnl >= 0 else "🔴"
             card = f"{emoji} <b>{key_base}</b> | 🖐️ ۵ تارگته دستی\n"
             card += f"💵 سود شناور: <code>{pnl:+.2f} USDT</code>\n"
