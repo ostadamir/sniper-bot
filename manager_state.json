@@ -59,15 +59,10 @@
         "2756298544": {
             "v": 461.74,
             "fresh": false
-        },
-        "2756304609": {
-            "v": 461.27,
-            "fresh": false
         }
     },
     "sl_user": {},
     "sl_edited": {
-        "2756304609": true,
         "2756298544": true
     },
     "sig_positions": {},
