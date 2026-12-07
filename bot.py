@@ -38,6 +38,7 @@ USAGE = ("فرمت دستورات:\n"
          "سیگنال خودکار: /auto SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4\n"
          "لیمیت خودکار: /auto_limit SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4 #TAG\n"
          "پوزیشن دستی (بدون مدیریت استاپ): /manual SYMBOL SIDE ENTRY MARGIN LEVERAGE\n"
+         "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP2): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5\n"
          "پوزیشن کاستوم (مدیریت استاپ خاص): /custom SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4\n"
          "سیگنال ۲ یا ۳ تارگته (پوزیشن دستی): /sig SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 [TP3]\n"
          "لغو سیگنال: /cancel SYMBOL SIDE\n"
@@ -164,12 +165,23 @@ def patch_tpsl(state, pos_id, sl_value, tp_value):
         time.sleep(2)
     return False
 
+def get_recent_high_low(symbol, start_ts):
+    try:
+        url = f"https://api.binance.com/api/v3/klines?symbol={symbol}USDT&interval=1m&startTime={int(start_ts*1000)}"
+        res = requests.get(url, timeout=5).json()
+        if isinstance(res, list) and len(res) > 0:
+            highs = [float(k[2]) for k in res]
+            lows = [float(k[3]) for k in res]
+            return max(highs), min(lows)
+    except Exception as e:
+        print(f"Historical Check Error: {e}", flush=True)
+    return None, None
+
 # ===== تشخیص تغییر دستی استاپ توسط کاربر =====
 def detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto=False):
     track = state.setdefault("sl_track", {})
     user = state.setdefault("sl_user", {})
-    if pos_id in user:
-        return True
+    if pos_id in user: return True
     tr = track.get(pos_id)
     if tr is None:
         track[pos_id] = {"v": cur_sl, "fresh": False}
@@ -177,15 +189,12 @@ def detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto=False):
     if tr.get("fresh"):
         tr["v"] = cur_sl; tr["fresh"] = False
         return False
-    tol = max(1e-8, price * 2e-4)
+    
+    tol = max(1e-8, price * 5e-4) 
     if abs(cur_sl - tr["v"]) > tol:
         if pos_id not in state.get("rf_done", {}):
             tr["v"] = cur_sl
             state.setdefault("sl_edited", {})[pos_id] = True
-            if is_auto:
-                notify(f"✏️ {key_base}: استاپ تغییر کرد. ریسک‌فری هنوز انجام نشده؛ ربات صبر می‌کند تا قیمت به ۸۵٪ مسیر TP1 برسد.")
-            else:
-                notify(f"✏️ {key_base}: استاپ تغییر کرد. ریسک‌فری هنوز انجام نشده؛ ربات صبر می‌کند و با استاپ/تارگت جدید محاسبه می‌کند.")
             return False
         user[pos_id] = key_base
         notify(f"✋ {key_base}: استاپ را دستی تغییر دادی. از این لحظه ربات دیگر استاپ/تارگت این پوزیشن را تغییر نمی‌دهد. (برگرداندن به ربات: /resume {key_base.replace('_', ' ')})")
@@ -193,11 +202,9 @@ def detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto=False):
     return False
 
 def safe_patch(state, pos_id, sl_value, tp_value):
-    if pos_id in state.get("sl_user", {}):
-        return False
+    if pos_id in state.get("sl_user", {}): return False
     ok = patch_tpsl(state, pos_id, sl_value, tp_value)
-    if ok:
-        state.setdefault("sl_track", {})[pos_id] = {"v": sl_value, "fresh": True}
+    if ok: state.setdefault("sl_track", {})[pos_id] = {"v": sl_value, "fresh": True}
     return ok
 
 def handle_resume(state, parts):
@@ -355,7 +362,8 @@ def new_state(): return {
     "active_errors": {}, "day": None, "day_balance": 0.0,
     "manual_positions": {}, "custom_positions": {}, "rf_done": {},
     "sl_track": {}, "sl_user": {}, "sl_edited": {},
-    "sig_positions": {}, "sig_dashboard_id": None
+    "sig_positions": {}, "sig_dashboard_id": None,
+    "manual5_positions": {}, "manual5_dashboard_id": None
 }
 
 def load_state():
@@ -569,6 +577,22 @@ def handle_manual(state, parts):
     state["manual_positions"][key] = {"symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev, "created": time.time()}
     notify(f"👁️ پوزیشن دستی {key} ثبت شد.\nبدون مدیریت استاپ | شامل در سود سبد")
 
+def handle_manual5(state, parts):
+    if len(parts) < 13:
+        notify("❌ فرمت: /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5"); return
+    symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
+    try:
+        e = float(parts[3]); margin = float(parts[4]); lev = float(parts[5])
+        sl = float(parts[6]); tps = [float(x) for x in parts[7:12]]
+    except ValueError: notify("❌ اعداد معتبر نیستند."); return
+    
+    key = f"{symbol}_{sd}"
+    state.setdefault("manual5_positions", {})[key] = {
+        "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
+        "sl": sl, "tps": tps, "stage": 0, "created": time.time()
+    }
+    notify(f"🖐️ پوزیشن دستی ۵ تارگته {key} ثبت شد.\nریسک‌فری روی TP2 | خارج از سود سبد")
+
 def handle_custom(state, parts):
     if len(parts) < 11:
         notify("❌ فرمت: /custom SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4"); return
@@ -587,59 +611,6 @@ def handle_custom(state, parts):
     notify(f"⚙️ پوزیشن کاستوم {key} ثبت شد.\nمدیریت استاپ اختصاصی | خارج از سود سبد")
 
 # ================= سیگنال‌های ۲ یا ۳ تارگته (/sig) =================
-def sig_levels(tps, g):
-    T = list(tps)
-    gap = abs(T[-1] - T[-2])
-    while len(T) < 14:
-        T.append(T[-1] + g * gap)
-    Z = []
-    for k in range(len(T) - 1):
-        Z.append(T[k]); Z.append((T[k] + T[k + 1]) / 2)
-    return T, Z
-
-def sig_eval(c, entry, is_long, price):
-    g = 1 if is_long else -1
-    tps = c["tps"]; n = len(tps)
-    T, Z = sig_levels(tps, g)
-    hit = (lambda l: price >= l) if is_long else (lambda l: price <= l)
-    st = c.get("stage", 0); gi = c.get("gi", 1); ext = c.get("gext", False)
-    T1 = tps[0]; d1 = abs(T1 - entry)
-    p85 = entry + g * 0.85 * d1
-    p80 = entry + g * 0.80 * d1
-    sl = tp = None
-    reasons = []
-    for _ in range(40):
-        moved = False
-        if st == 0:
-            if hit(p85):
-                sl = p80
-                tp = (T1 + (tps[1] - T1) * 0.8) if n == 3 else Z[1]
-                st = 1; moved = True
-                reasons.append("۸۵٪ مسیر TP1: قفل ۸۰٪ مسیر TP1، تارگت " + ("TP1.8" if n == 3 else "TP1.5"))
-        elif st == 1:
-            lvl = Z[1] if n == 3 else T1 + 0.81 * (Z[1] - T1)
-            if hit(lvl):
-                sl = T1; tp = tps[1]
-                st = 2; gi = 1; ext = False; moved = True
-                reasons.append("استاپ روی TP1 و تارگت روی TP2")
-        else:
-            if gi + 2 >= len(Z): break
-            if not ext and hit(Z[gi - 1] + 0.9 * (Z[gi + 1] - Z[gi - 1])):
-                tp = Z[gi + 2]; ext = True; moved = True
-                reasons.append("۹۰٪ مسیر تا تارگت: تارگت جلو رفت")
-            if hit(Z[gi + 1]):
-                sl = Z[gi]; tp = Z[gi + 2]
-                gi += 1; ext = False; moved = True
-                reasons.append("پله بعدی سود مداوم: استاپ جلو آمد")
-        if not moved: break
-    return {"sl": sl, "tp": tp, "stage": st, "gi": gi, "gext": ext, "reasons": reasons}
-
-def sig_status_text(c):
-    n = len(c["tps"]); st = c.get("stage", 0)
-    if st == 0: return "⏳ منتظر ۸۵٪ مسیر TP1"
-    if st == 1: return "✅ ۸۰٪ مسیر TP1 قفل شد " + ("(منتظر TP1.5)" if n == 3 else "(منتظر ۸۱٪ مسیر TP1 تا TP1.5)")
-    return f"📈 سود مداوم (پله {c.get('gi', 1)})"
-
 def match_sig(state, pos, symbol, side):
     for sk, sv in state.get("sig_positions", {}).items():
         if sv["symbol"] == symbol and sv["side"] == side:
@@ -669,12 +640,22 @@ def handle_sig(state, parts):
     key = f"{symbol}_{sd}"
     state.setdefault("sig_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
-        "sl": sl, "tps": tps, "stage": 0, "gi": 1, "gext": False, "created": time.time()
+        "sl": sl, "tps": tps, "stage": 0, "created": time.time()
     }
     for pid in list(state.get("sl_user", {}).keys()):
         if state["sl_user"][pid] == key:
             del state["sl_user"][pid]; state.get("sl_track", {}).pop(pid, None)
-    notify(f"📐 سیگنال {len(tps)} تارگته {key} ثبت شد.\nمدیریت پله‌ای اختصاصی | خارج از سود سبد")
+    notify(f"📐 سیگنال {len(tps)} تارگته {key} ثبت شد.\nریسک‌فری روی TP1 | خارج از سود سبد")
+
+def match_manual5(state, pos, symbol, side):
+    for mk, mv in state.get("manual5_positions", {}).items():
+        if mv["symbol"] == symbol and mv["side"] == side:
+            p_entry = float(pos.get("entryPrice") or 0)
+            p_margin = float(pos.get("initialMargin") or 0)
+            p_lev = float(pos.get("leverage") or 0)
+            if mv["entry"] > 0 and abs(p_entry - mv["entry"]) / mv["entry"] < 0.005 and abs(p_margin - mv["margin"]) < 1.0 and p_lev == mv["leverage"]:
+                return mk
+    return None
 
 def handle_release(state, parts):
     if len(parts) < 3: return
@@ -684,8 +665,9 @@ def handle_release(state, parts):
     if key in state["manual_positions"]: del state["manual_positions"][key]; msg += "از لیست دستی "
     if key in state["custom_positions"]: del state["custom_positions"][key]; msg += "از لیست کاستوم "
     if key in state.get("sig_positions", {}): del state["sig_positions"][key]; msg += "از لیست سیگنال ۲/۳ تارگته "
+    if key in state.get("manual5_positions", {}): del state["manual5_positions"][key]; msg += "از لیست دستی ۵ تارگته "
     if msg: notify(f"🔓 پوزیشن {key} {msg}رها شد.")
-    else: notify(f"⚠️ پوزیشن {key} در لیست‌های دستی و کاستوم نبود.")
+    else: notify(f"⚠️ پوزیشن {key} در لیست‌های مدیریتی نبود.")
 
 def process_queue(state):
     if not os.path.exists(QUEUE_FILE): return
@@ -734,6 +716,7 @@ def check_telegram(state):
                     elif cmd == "/auto_limit": handle_auto(state, parts, is_limit=True)
                     elif cmd == "/cancel_limit": handle_cancel_limit(state, parts)
                     elif cmd == "/manual": handle_manual(state, parts)
+                    elif cmd == "/manual5": handle_manual5(state, parts)
                     elif cmd == "/custom": handle_custom(state, parts)
                     elif cmd == "/sig": handle_sig(state, parts)
                     elif cmd == "/release": handle_release(state, parts)
@@ -793,9 +776,8 @@ STAGE_TEXT = {
 }
 
 AUTO_STAGE_TEXT = {
-    0: ("⏳ منتظر ریسک‌فری (۸۵٪ مسیر TP1)", "ریسک‌فری"),
-    1: ("✅ ریسک‌فری شد (قفل ۸۰٪ مسیر TP1)", "TP4"),
-    2: ("✅ TP4 زده شد، استاپ روی TP1 قفل شد", "TP نهایی"),
+    0: ("⏳ منتظر ریسک‌فری (TP2)", "TP2"),
+    1: ("✅ ریسک‌فری شد (منتظر TP5)", "TP5"),
 }
 
 CUSTOM_STAGE_TEXT = {
@@ -873,6 +855,7 @@ def manage_positions(state):
     auto_parts = ["🤖 <b>داشبورد خودکار</b>"]
     custom_parts = ["⚙️ <b>داشبورد کاستوم</b>"]
     sig_parts = ["📐 <b>داشبورد سیگنال ۲/۳ تارگته</b>"]
+    manual5_parts = ["🖐️ <b>داشبورد دستی ۵ تارگته</b>"]
     
     manual_pnl, manual_margin = 0.0, 0.0 
     manual_unmanaged = []
@@ -885,7 +868,7 @@ def manage_positions(state):
         cur_sl = float(pos.get("stopLoss") or 0)
         cur_tp = float(pos.get("takeProfit") or 0)
         is_long = (side == "LONG")
-
+        
         is_custom_pos = False
         for ck, cv in state["custom_positions"].items():
             if cv["symbol"] == symbol and cv["side"] == side:
@@ -897,40 +880,45 @@ def manage_positions(state):
                     break
         
         sig_key = match_sig(state, pos, symbol, side) if pos_id not in state["targets"] else None
+        m5_key = match_manual5(state, pos, symbol, side) if pos_id not in state["targets"] else None
 
         is_auto_pos = bool(state["targets"].get(pos_id, {}).get("is_auto"))
-        locked = False if sig_key else detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto_pos)
+        locked = False if (sig_key or m5_key) else detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto_pos)
         edited = pos_id in state.get("sl_edited", {})
         lock_line = "✋ استاپ دستی؛ ربات دست نمی‌زند\n" if locked else ""
 
         # =====================================================================
-        # 👇 ریسک‌فری جدید: فقط برای پوزیشن‌های خودکار (targets) در ۸۵٪ مسیر TP1
+        # 👇 ریسک‌فری پوزیشن‌های AUTO: با رسیدن به TP2 (چه الان، چه توی کندل‌های قبلی)
         # =====================================================================
         rf = state.setdefault("rf_done", {})
         if not locked and entry > 0 and price > 0 and pos_id not in rf and pos_id in state["targets"]:
-            tp1_val = state["targets"][pos_id].get("tp1", 0)
-            if tp1_val > 0:
-                g_rf = 1 if is_long else -1
-                d1_rf = abs(tp1_val - entry)
-                p85 = entry + g_rf * 0.85 * d1_rf
-                p80 = entry + g_rf * 0.80 * d1_rf
-                
-                if (price >= p85) if is_long else (price <= p85):
-                    better = (is_long and cur_sl >= p80) or (not is_long and 0 < cur_sl <= p80)
-                    behind = (is_long and p80 < price) or (not is_long and p80 > price)
-                    if better:
-                        rf[pos_id] = True
-                    elif behind and safe_patch(state, pos_id, p80, cur_tp if cur_tp > 0 else 0):
-                        rf[pos_id] = True
-                        cur_sl = p80
-                        pos["stopLoss"] = str(p80)
-                        t_rf = state["targets"].get(pos_id)
-                        if t_rf and t_rf.get("is_auto") and t_rf.get("current_stage", 0) < 1:
-                            t_rf["current_stage"] = 1
-                        notify(f"🛡️ ریسک‌فری {key_base}: قیمت به ۸۵٪ مسیر TP1 ({fmt_num(p85)}) رسید، استاپ روی ۸۰٪ مسیر TP1 ({fmt_num(p80)}) قفل شد.")
+            t = state["targets"][pos_id]
+            if t.get("is_auto"):
+                tp2_val = t.get("tp2", 0)
+                if tp2_val > 0:
+                    hit_tp2 = (price >= tp2_val) if is_long else (price <= tp2_val)
+                    
+                    if not hit_tp2:
+                        h, l = get_recent_high_low(symbol, t.get("created", now_ts - 3600))
+                        if h and l:
+                            hit_tp2 = (h >= tp2_val) if is_long else (l <= tp2_val)
+                            if hit_tp2:
+                                notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP2 ({tp2_val}) رسیده بود.")
+
+                    if hit_tp2:
+                        better = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
+                        behind = (is_long and entry < price) or (not is_long and entry > price)
+                        if better:
+                            rf[pos_id] = True
+                        elif behind and safe_patch(state, pos_id, entry, cur_tp if cur_tp > 0 else 0):
+                            rf[pos_id] = True
+                            cur_sl = entry
+                            pos["stopLoss"] = str(entry)
+                            t["current_stage"] = 1
+                            notify(f"🛡️ ریسک‌فری {key_base}: به TP2 رسید، استاپ روی نقطه ورود ({fmt_num(entry)}) قفل شد.")
         # =====================================================================
 
-        # 👇 پردازش پوزیشن‌های خودکار
+        # 👇 پردازش پوزیشن‌های خودکار (نمایش)
         if pos_id in state["targets"]:
             t = state["targets"][pos_id]
             if not t or t.get("closed", False): continue
@@ -943,24 +931,11 @@ def manage_positions(state):
             size = float(pos.get("size") or 0)
             
             if price <= 0 or margin <= 0 or size <= 0: continue
-            if cur_tp <= 0: cur_tp = t.get("tp4", t.get("tp5", 0))
+            if cur_tp <= 0: cur_tp = t.get("tp5", 0)
                 
             roi = (pnl / margin) * 100
 
             if is_auto:
-                tp4_lvl = t.get("tp4")
-                tp1_lvl = t.get("tp1")
-                if not locked and tp4_lvl and tp1_lvl and t.get("current_stage", 0) < 2:
-                    reached_tp4 = (price >= tp4_lvl) if is_long else (price <= tp4_lvl)
-                    if reached_tp4:
-                        sl_ok = (is_long and cur_sl >= tp1_lvl) or (not is_long and 0 < cur_sl <= tp1_lvl)
-                        if sl_ok:
-                            t["current_stage"] = 2
-                        elif safe_patch(state, pos_id, tp1_lvl, cur_tp if cur_tp > 0 else 0):
-                            t["current_stage"] = 2
-                            cur_sl = tp1_lvl
-                            notify(f"🔐 {key_base}: TP4 زده شد، استاپ روی TP1 ({fmt_num(tp1_lvl)}) قفل شد.")
-
                 stage_txt, path_txt = AUTO_STAGE_TEXT.get(t.get("current_stage", 0), ("در حال مدیریت", ""))
                 target = t.get("tp5", cur_tp)
                 
@@ -976,6 +951,7 @@ def manage_positions(state):
                 if len("\n".join(auto_parts)) + len(card) < 3500: auto_parts.append(card)
                 continue
 
+            # 👇 منطق مخصوص دستی ها (پله ای) - بدون تغییر
             if not is_isolated:
                 manual_pnl += pnl; manual_margin += margin
                 
@@ -1022,7 +998,7 @@ def manage_positions(state):
             if len("\n".join(manual_parts)) + len(card) < 3500: manual_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های کاستوم (Custom)
+        # 👇 پردازش پوزیشن‌های کاستوم (Custom) - بدون تغییر
         if is_custom_pos:
             matched_custom_key = None
             for ck, cv in state["custom_positions"].items():
@@ -1091,42 +1067,79 @@ def manage_positions(state):
             if len("\n".join(custom_parts)) + len(card) < 3500: custom_parts.append(card)
             continue
 
-        # 👇 پردازش سیگنال‌های ۲ یا ۳ تارگته (/sig)
+        # 👇 پردازش سیگنال‌های ۲ یا ۳ تارگته (/sig) - منطق جدید: TP1 = ریسک فری
         if sig_key:
             c = state["sig_positions"][sig_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
-            res = sig_eval(c, entry, is_long, price)
-            if res["reasons"]:
-                final_sl = cur_sl
-                if res["sl"] is not None:
-                    if cur_sl > 0:
-                        final_sl = max(cur_sl, res["sl"]) if is_long else min(cur_sl, res["sl"])
-                    else:
-                        final_sl = res["sl"]
-                final_tp = res["tp"] if res["tp"] is not None else cur_tp
-                behind = (is_long and final_sl >= price) or (not is_long and final_sl <= price)
-                if behind:
-                    report_error(state, f"behind_{pos_id}", "استاپ پشت قیمت", f"{key_base}: قیمت {price} از استاپ جدید {final_sl} رد شده.", "🟡")
-                else:
-                    resolve_error(state, f"behind_{pos_id}")
-                    if abs(final_sl - cur_sl) > 1e-9 or abs(final_tp - cur_tp) > 1e-9:
-                        if safe_patch(state, pos_id, final_sl, final_tp):
-                            c["stage"] = res["stage"]; c["gi"] = res["gi"]; c["gext"] = res["gext"]
-                            cur_sl = final_sl; cur_tp = final_tp
-                            notify(f"📐 مدیریت {key_base}: {res['reasons'][-1]}\n🛑 استاپ: <code>{fmt_num(final_sl)}</code> | 🎯 تارگت: <code>{fmt_num(final_tp)}</code>")
-                    else:
-                        c["stage"] = res["stage"]; c["gi"] = res["gi"]; c["gext"] = res["gext"]
+            
+            if not locked and c.get("stage", 0) == 0:
+                tp1_val = c["tps"][0]
+                hit_tp1 = (price >= tp1_val) if is_long else (price <= tp1_val)
+                
+                if not hit_tp1:
+                    h, l = get_recent_high_low(symbol, c.get("created", now_ts - 3600))
+                    if h and l:
+                        hit_tp1 = (h >= tp1_val) if is_long else (l <= tp1_val)
+                        if hit_tp1:
+                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP1 ({tp1_val}) رسیده بود.")
 
+                if hit_tp1:
+                    better = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
+                    behind = (is_long and entry < price) or (not is_long and entry > price)
+                    if better:
+                        c["stage"] = 1
+                    elif behind and safe_patch(state, pos_id, entry, cur_tp):
+                        c["stage"] = 1
+                        cur_sl = entry
+                        notify(f"📐 ریسک‌فری {key_base}: به TP1 رسید، استاپ روی نقطه ورود ({fmt_num(entry)}) قفل شد.")
+
+            stage_txt = "⏳ منتظر TP1" if c.get("stage", 0) == 0 else "✅ ریسک‌فری شده (منتظر TP2/TP3)"
             emoji = "🟢" if pnl >= 0 else "🔴"
             card = f"{emoji} <b>{key_base}</b> | 📐 {len(c['tps'])} تارگته\n"
             card += f"💵 سود شناور: <code>{pnl:+.2f} USDT</code>\n"
             card += f"🛑 استاپ فعلی: <code>{cur_sl:.4f}</code>\n"
             card += f"🎯 تارگت صرافی: <code>{cur_tp:.4f}</code>\n"
-            card += f"📌 وضعیت: {sig_status_text(c)}\n"
+            card += f"📌 وضعیت: {stage_txt}\n"
             if len("\n".join(sig_parts)) + len(card) < 3500: sig_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های دستی (Manual) - این بخش هیچ استاپی رو تغییر نمیده
+        # 👇 پردازش پوزیشن‌های دستی ۵ تارگته (/manual5)
+        if m5_key:
+            c = state["manual5_positions"][m5_key]
+            pnl = float(pos.get("unrealizedPnL") or 0)
+            
+            if not locked and c.get("stage", 0) == 0:
+                tp2_val = c["tps"][1]
+                hit_tp2 = (price >= tp2_val) if is_long else (price <= tp2_val)
+                
+                if not hit_tp2:
+                    h, l = get_recent_high_low(symbol, c.get("created", now_ts - 3600))
+                    if h and l:
+                        hit_tp2 = (h >= tp2_val) if is_long else (l <= tp2_val)
+                        if hit_tp2:
+                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP2 ({tp2_val}) رسیده بود.")
+
+                if hit_tp2:
+                    better = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
+                    behind = (is_long and entry < price) or (not is_long and entry > price)
+                    if better:
+                        c["stage"] = 1
+                    elif behind and safe_patch(state, pos_id, entry, cur_tp):
+                        c["stage"] = 1
+                        cur_sl = entry
+                        notify(f"🖐️ ریسک‌فری {key_base}: به TP2 رسید، استاپ روی نقطه ورود ({fmt_num(entry)}) قفل شد.")
+
+            stage_txt = "⏳ منتظر TP2" if c.get("stage", 0) == 0 else "✅ ریسک‌فری شده (منتظر TP نهایی صرافی)"
+            emoji = "🟢" if pnl >= 0 else "🔴"
+            card = f"{emoji} <b>{key_base}</b> | 🖐️ ۵ تارگته دستی\n"
+            card += f"💵 سود شناور: <code>{pnl:+.2f} USDT</code>\n"
+            card += f"🛑 استاپ فعلی: <code>{cur_sl:.4f}</code>\n"
+            card += f"🎯 تارگت صرافی: <code>{cur_tp:.4f}</code>\n"
+            card += f"📌 وضعیت: {stage_txt}\n"
+            if len("\n".join(manual5_parts)) + len(card) < 3500: manual5_parts.append(card)
+            continue
+
+        # 👇 پردازش پوزیشن‌های دستی (Manual) - بدون تغییر
         matched_manual_key = None
         for mk, mv in state["manual_positions"].items():
             if mv["symbol"] == symbol and mv["side"] == side:
@@ -1199,7 +1212,7 @@ def manage_positions(state):
         del state["targets"][key]
 
     # پاکسازی کامندهای دستی و کاستوم بسته شده
-    for d_key, d_val in [("manual_positions", "دستی"), ("custom_positions", "کاستوم"), ("sig_positions", "سیگنال ۲/۳ تارگته")]:
+    for d_key, d_val in [("manual_positions", "دستی"), ("custom_positions", "کاستوم"), ("sig_positions", "سیگنال ۲/۳ تارگته"), ("manual5_positions", "دستی ۵ تارگته")]:
         for k in list(state[d_key].keys()):
             if k not in [f"{p['symbol'].replace('USDT', '')}_{p['side']}" for p in open_positions]:
                 notify(f"🏁 پوزیشن {d_val} {k} بسته شد و از لیست خارج شد.")
@@ -1237,6 +1250,7 @@ def manage_positions(state):
     if not auto_parts[1:]: auto_parts.append("پوزیشن خودکار باز نیست.")
     if not custom_parts[1:]: custom_parts.append("پوزیشن کاستوم باز نیست.")
     if not sig_parts[1:]: sig_parts.append("سیگنال ۲/۳ تارگته باز نیست.")
+    if not manual5_parts[1:]: manual5_parts.append("پوزیشن دستی ۵ تارگته باز نیست.")
 
     now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3, minutes=30)
     time_str = now.strftime('%H:%M:%S')
@@ -1244,8 +1258,9 @@ def manage_positions(state):
     auto_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
     custom_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
     sig_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
+    manual5_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
 
-    for part_key, text_parts in [("dashboard_id", manual_parts), ("auto_dashboard_id", auto_parts), ("custom_dashboard_id", custom_parts), ("sig_dashboard_id", sig_parts)]:
+    for part_key, text_parts in [("dashboard_id", manual_parts), ("auto_dashboard_id", auto_parts), ("custom_dashboard_id", custom_parts), ("sig_dashboard_id", sig_parts), ("manual5_dashboard_id", manual5_parts)]:
         text = "\n".join(text_parts)
         if state.get(part_key):
             if not edit_telegram(state[part_key], text):
