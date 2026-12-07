@@ -37,12 +37,14 @@
     "rf_done": {},
     "sl_track": {
         "2756056811": {
-            "v": 182.45,
+            "v": 184.38,
             "fresh": false
         }
     },
     "sl_user": {},
-    "sl_edited": {},
+    "sl_edited": {
+        "2756056811": true
+    },
     "sig_positions": {},
     "sig_dashboard_id": 951
 }
