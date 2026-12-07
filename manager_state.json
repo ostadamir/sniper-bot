@@ -44,7 +44,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535541,
+    "offset": 209535543,
     "dashboard_id": 944,
     "auto_dashboard_id": 945,
     "check_engine_id": 947,
@@ -55,12 +55,7 @@
     "custom_positions": {},
     "custom_dashboard_id": 946,
     "rf_done": {},
-    "sl_track": {
-        "2757258997": {
-            "v": 0.1242,
-            "fresh": false
-        }
-    },
+    "sl_track": {},
     "sl_user": {},
     "sl_edited": {},
     "sig_positions": {},
