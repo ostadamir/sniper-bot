@@ -38,10 +38,10 @@ USAGE = ("فرمت دستورات:\n"
          "سیگنال خودکار: /auto SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4\n"
          "لیمیت خودکار: /auto_limit SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4 #TAG\n"
          "پوزیشن دستی (بدون مدیریت استاپ): /manual SYMBOL SIDE ENTRY MARGIN LEVERAGE\n"
-         "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP2): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5\n"
-         "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP1): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 RF1\n"
+         "ریسک‌فری روی TP1 (بدون تغییر تارگت صرافی): /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1\n"
+         "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP2 یا TP1): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 [RF1]\n"
          "پوزیشن کاستوم (مدیریت استاپ خاص): /custom SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4\n"
-         "سیگنال ۲ یا ۳ تارگته (پوزیشن دستی): /sig SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 [TP3]\n"
+         "سیگنال ۲ یا ۳ تارگته: /sig SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 [TP3]\n"
          "لغو سیگنال: /cancel SYMBOL SIDE\n"
          "لغو لیمیت: /cancel_limit #TAG\n"
          "رهاسازی پوزیشن: /release SYMBOL SIDE\n"
@@ -364,7 +364,8 @@ def new_state(): return {
     "manual_positions": {}, "custom_positions": {}, "rf_done": {},
     "sl_track": {}, "sl_user": {}, "sl_edited": {},
     "sig_positions": {}, "sig_dashboard_id": None,
-    "manual5_positions": {}, "manual5_dashboard_id": None
+    "manual5_positions": {}, "manual5_dashboard_id": None,
+    "rf1_positions": {}, "rf1_dashboard_id": None
 }
 
 def load_state():
@@ -578,13 +579,28 @@ def handle_manual(state, parts):
     state["manual_positions"][key] = {"symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev, "created": time.time()}
     notify(f"👁️ پوزیشن دستی {key} ثبت شد.\nبدون مدیریت استاپ | شامل در سود سبد")
 
+def handle_rf1(state, parts):
+    if len(parts) != 8:
+        notify("❌ فرمت: /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1"); return
+    symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
+    try:
+        e = float(parts[3]); margin = float(parts[4]); lev = float(parts[5]); tp1 = float(parts[6])
+    except ValueError: notify("❌ اعداد معتبر نیستند."); return
+    
+    key = f"{symbol}_{sd}"
+    state.setdefault("rf1_positions", {})[key] = {
+        "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
+        "tp1": tp1, "stage": 0, "created": time.time()
+    }
+    notify(f"🛡️ پوزیشن RF1 {key} ثبت شد.\nریسک‌فری فقط روی TP1 ({tp1}) | تارگت صرافی دست‌نخورده می‌ماند")
+
 def handle_manual5(state, parts):
     rf1 = False
-    if parts[-1].upper() == "RF1":
+    if len(parts) > 1 and parts[-1].upper() == "RF1":
         rf1 = True
         parts = parts[:-1]
         
-    if len(parts) < 13:
+    if len(parts) != 12:
         notify("❌ فرمت: /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 [RF1]"); return
     symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
     try:
@@ -664,6 +680,16 @@ def match_manual5(state, pos, symbol, side):
                 return mk
     return None
 
+def match_rf1(state, pos, symbol, side):
+    for mk, mv in state.get("rf1_positions", {}).items():
+        if mv["symbol"] == symbol and mv["side"] == side:
+            p_entry = float(pos.get("entryPrice") or 0)
+            p_margin = float(pos.get("initialMargin") or 0)
+            p_lev = float(pos.get("leverage") or 0)
+            if mv["entry"] > 0 and abs(p_entry - mv["entry"]) / mv["entry"] < 0.005 and abs(p_margin - mv["margin"]) < 1.0 and p_lev == mv["leverage"]:
+                return mk
+    return None
+
 def handle_release(state, parts):
     if len(parts) < 3: return
     symbol = parts[1].upper().replace("USDT", ""); side = parts[2].upper()
@@ -673,6 +699,7 @@ def handle_release(state, parts):
     if key in state["custom_positions"]: del state["custom_positions"][key]; msg += "از لیست کاستوم "
     if key in state.get("sig_positions", {}): del state["sig_positions"][key]; msg += "از لیست سیگنال ۲/۳ تارگته "
     if key in state.get("manual5_positions", {}): del state["manual5_positions"][key]; msg += "از لیست دستی ۵ تارگته "
+    if key in state.get("rf1_positions", {}): del state["rf1_positions"][key]; msg += "از لیست RF1 "
     if msg: notify(f"🔓 پوزیشن {key} {msg}رها شد.")
     else: notify(f"⚠️ پوزیشن {key} در لیست‌های مدیریتی نبود.")
 
@@ -723,6 +750,7 @@ def check_telegram(state):
                     elif cmd == "/auto_limit": handle_auto(state, parts, is_limit=True)
                     elif cmd == "/cancel_limit": handle_cancel_limit(state, parts)
                     elif cmd == "/manual": handle_manual(state, parts)
+                    elif cmd == "/rf1": handle_rf1(state, parts)
                     elif cmd == "/manual5": handle_manual5(state, parts)
                     elif cmd == "/custom": handle_custom(state, parts)
                     elif cmd == "/sig": handle_sig(state, parts)
@@ -863,6 +891,7 @@ def manage_positions(state):
     custom_parts = ["⚙️ <b>داشبورد کاستوم</b>"]
     sig_parts = ["📐 <b>داشبورد سیگنال ۲/۳ تارگته</b>"]
     manual5_parts = ["🖐️ <b>داشبورد دستی ۵ تارگته</b>"]
+    rf1_parts = ["🛡️ <b>داشبورد ریسک‌فری (RF1)</b>"]
     
     manual_pnl, manual_margin = 0.0, 0.0 
     manual_unmanaged = []
@@ -888,9 +917,10 @@ def manage_positions(state):
         
         sig_key = match_sig(state, pos, symbol, side) if pos_id not in state["targets"] else None
         m5_key = match_manual5(state, pos, symbol, side) if pos_id not in state["targets"] else None
+        rf1_key = match_rf1(state, pos, symbol, side) if pos_id not in state["targets"] else None
 
         is_auto_pos = bool(state["targets"].get(pos_id, {}).get("is_auto"))
-        locked = False if (sig_key or m5_key) else detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto_pos)
+        locked = False if (sig_key or m5_key or rf1_key) else detect_user_sl(state, pos_id, key_base, cur_sl, price, is_auto_pos)
         edited = pos_id in state.get("sl_edited", {})
         lock_line = "✋ استاپ دستی؛ ربات دست نمی‌زند\n" if locked else ""
 
@@ -1147,6 +1177,42 @@ def manage_positions(state):
             if len("\n".join(manual5_parts)) + len(card) < 3500: manual5_parts.append(card)
             continue
 
+        # 👇 پردازش پوزیشن‌های RF1 (جدید)
+        if rf1_key:
+            c = state["rf1_positions"][rf1_key]
+            pnl = float(pos.get("unrealizedPnL") or 0)
+            
+            if not locked and c.get("stage", 0) == 0:
+                tp1_val = c["tp1"]
+                hit_tp1 = (price >= tp1_val) if is_long else (price <= tp1_val)
+                
+                if not hit_tp1:
+                    h, l = get_recent_high_low(symbol, c.get("created", now_ts - 3600))
+                    if h and l:
+                        hit_tp1 = (h >= tp1_val) if is_long else (l <= tp1_val)
+                        if hit_tp1:
+                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP1 ({tp1_val}) رسیده بود.")
+
+                if hit_tp1:
+                    better = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
+                    behind = (is_long and entry < price) or (not is_long and entry > price)
+                    if better:
+                        c["stage"] = 1
+                    elif behind and safe_patch(state, pos_id, entry, cur_tp):
+                        c["stage"] = 1
+                        cur_sl = entry
+                        notify(f"🛡️ ریسک‌فری {key_base}: به TP1 رسید، استاپ روی نقطه ورود ({fmt_num(entry)}) قفل شد. تارگت شما ({fmt_num(cur_tp)}) دست‌نخورده ماند.")
+
+            stage_txt = "⏳ منتظر TP1" if c.get("stage", 0) == 0 else "✅ ریسک‌فری شده (منتظر تارگت صرافی)"
+            emoji = "🟢" if pnl >= 0 else "🔴"
+            card = f"{emoji} <b>{key_base}</b> | 🛡️ RF1\n"
+            card += f"💵 سود شناور: <code>{pnl:+.2f} USDT</code>\n"
+            card += f"🛑 استاپ فعلی: <code>{cur_sl:.4f}</code>\n"
+            card += f"🎯 تارگت صرافی: <code>{cur_tp:.4f}</code>\n"
+            card += f"📌 وضعیت: {stage_txt}\n"
+            if len("\n".join(rf1_parts)) + len(card) < 3500: rf1_parts.append(card)
+            continue
+
         # 👇 پردازش پوزیشن‌های دستی (Manual) - بدون تغییر
         matched_manual_key = None
         for mk, mv in state["manual_positions"].items():
@@ -1220,7 +1286,7 @@ def manage_positions(state):
         del state["targets"][key]
 
     # پاکسازی کامندهای دستی و کاستوم بسته شده
-    for d_key, d_val in [("manual_positions", "دستی"), ("custom_positions", "کاستوم"), ("sig_positions", "سیگنال ۲/۳ تارگته"), ("manual5_positions", "دستی ۵ تارگته")]:
+    for d_key, d_val in [("manual_positions", "دستی"), ("custom_positions", "کاستوم"), ("sig_positions", "سیگنال ۲/۳ تارگته"), ("manual5_positions", "دستی ۵ تارگته"), ("rf1_positions", "RF1")]:
         for k in list(state[d_key].keys()):
             if k not in [f"{p['symbol'].replace('USDT', '')}_{p['side']}" for p in open_positions]:
                 notify(f"🏁 پوزیشن {d_val} {k} بسته شد و از لیست خارج شد.")
@@ -1259,6 +1325,7 @@ def manage_positions(state):
     if not custom_parts[1:]: custom_parts.append("پوزیشن کاستوم باز نیست.")
     if not sig_parts[1:]: sig_parts.append("سیگنال ۲/۳ تارگته باز نیست.")
     if not manual5_parts[1:]: manual5_parts.append("پوزیشن دستی ۵ تارگته باز نیست.")
+    if not rf1_parts[1:]: rf1_parts.append("پوزیشن RF1 باز نیست.")
 
     now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3, minutes=30)
     time_str = now.strftime('%H:%M:%S')
@@ -1267,8 +1334,9 @@ def manage_positions(state):
     custom_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
     sig_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
     manual5_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
+    rf1_parts.append(f"\n🕒 <b>آخرین آپدیت:</b> {time_str}")
 
-    for part_key, text_parts in [("dashboard_id", manual_parts), ("auto_dashboard_id", auto_parts), ("custom_dashboard_id", custom_parts), ("sig_dashboard_id", sig_parts), ("manual5_dashboard_id", manual5_parts)]:
+    for part_key, text_parts in [("dashboard_id", manual_parts), ("auto_dashboard_id", auto_parts), ("custom_dashboard_id", custom_parts), ("sig_dashboard_id", sig_parts), ("manual5_dashboard_id", manual5_parts), ("rf1_dashboard_id", rf1_parts)]:
         text = "\n".join(text_parts)
         if state.get(part_key):
             if not edit_telegram(state[part_key], text):
