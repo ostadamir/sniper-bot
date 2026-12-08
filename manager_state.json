@@ -35,10 +35,6 @@
     "custom_positions": {},
     "rf_done": {},
     "sl_track": {
-        "2760645576": {
-            "v": 0.1327,
-            "fresh": false
-        },
         "2760647231": {
             "v": 0.1328,
             "fresh": false
@@ -46,7 +42,6 @@
     },
     "sl_user": {},
     "sl_edited": {
-        "2760645576": true,
         "2760647231": true
     },
     "sig_positions": {},
