@@ -38,9 +38,9 @@ USAGE = ("فرمت دستورات:\n"
          "سیگنال خودکار: /auto SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4\n"
          "لیمیت خودکار: /auto_limit SYMBOL SIDE ENTRY SL TP1 TP2 TP3 TP4 #TAG\n"
          "پوزیشن دستی (بدون مدیریت استاپ): /manual SYMBOL SIDE ENTRY MARGIN LEVERAGE\n"
-         "ریسک‌فری روی TP1 (بدون تغییر تارگت صرافی): /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1\n"
-         "پوزیشن دستی ۵ تارگته (ریسک‌فری روی TP2 یا TP1): /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 [RF1]\n"
-         "پوزیشن کاستوم (مدیریت استاپ خاص): /custom SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4\n"
+         "ریسک‌فری فقط روی TP1: /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1 TP2 TP3 TP4 TP5\n"
+         "پوزیشن دستی ۵ تارگته: /manual5 SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4 TP5 [RF1]\n"
+         "پوزیشن کاستوم: /custom SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 TP3 TP4\n"
          "سیگنال ۲ یا ۳ تارگته: /sig SYMBOL SIDE ENTRY MARGIN LEVERAGE SL TP1 TP2 [TP3]\n"
          "لغو سیگنال: /cancel SYMBOL SIDE\n"
          "لغو لیمیت: /cancel_limit #TAG\n"
@@ -580,19 +580,20 @@ def handle_manual(state, parts):
     notify(f"👁️ پوزیشن دستی {key} ثبت شد.\nبدون مدیریت استاپ | شامل در سود سبد")
 
 def handle_rf1(state, parts):
-    if len(parts) != 8:
-        notify("❌ فرمت: /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1"); return
+    if len(parts) != 11:
+        notify("❌ فرمت: /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1 TP2 TP3 TP4 TP5"); return
     symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
     try:
-        e = float(parts[3]); margin = float(parts[4]); lev = float(parts[5]); tp1 = float(parts[6])
+        e = float(parts[3]); margin = float(parts[4]); lev = float(parts[5])
+        tps = [float(x) for x in parts[6:11]]
     except ValueError: notify("❌ اعداد معتبر نیستند."); return
     
     key = f"{symbol}_{sd}"
     state.setdefault("rf1_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
-        "tp1": tp1, "stage": 0, "created": time.time()
+        "tp1": tps[0], "stage": 0, "created": time.time()
     }
-    notify(f"🛡️ پوزیشن RF1 {key} ثبت شد.\nریسک‌فری فقط روی TP1 ({tp1}) | تارگت صرافی دست‌نخورده می‌ماند")
+    notify(f"🛡️ پوزیشن RF1 {key} ثبت شد.\nریسک‌فری فقط روی TP1 ({tps[0]}) | تارگت صرافی دست‌نخورده می‌ماند")
 
 def handle_manual5(state, parts):
     rf1 = False
@@ -1177,7 +1178,7 @@ def manage_positions(state):
             if len("\n".join(manual5_parts)) + len(card) < 3500: manual5_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های RF1 (جدید)
+        # 👇 پردازش پوزیشن‌های RF1
         if rf1_key:
             c = state["rf1_positions"][rf1_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
