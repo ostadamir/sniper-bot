@@ -21,16 +21,11 @@
         "2760647231": {
             "v": 0.1326,
             "fresh": false
-        },
-        "2761086954": {
-            "v": 47576.5,
-            "fresh": false
         }
     },
     "sl_user": {},
     "sl_edited": {
-        "2760645576": true,
-        "2761086954": true
+        "2760645576": true
     },
     "sig_positions": {},
     "sig_dashboard_id": 997,
