@@ -42,14 +42,6 @@
         "2760647231": {
             "v": 0.1328,
             "fresh": false
-        },
-        "2761904225": {
-            "v": 1396.84765,
-            "fresh": false
-        },
-        "2761931731": {
-            "v": 1396.0,
-            "fresh": false
         }
     },
     "sl_user": {},
@@ -59,26 +51,7 @@
     },
     "sig_positions": {},
     "sig_dashboard_id": 997,
-    "manual5_positions": {
-        "ETH_LONG": {
-            "symbol": "ETH",
-            "side": "LONG",
-            "entry": 1418.5,
-            "margin": 7.0,
-            "leverage": 36.0,
-            "sl": 1396.0,
-            "tps": [
-                1417.35,
-                1425.81,
-                1434.31,
-                1442.87,
-                1451.48
-            ],
-            "stage": 0,
-            "rf1": false,
-            "created": 1796751060.105196
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 998,
     "rf1_positions": {
         "ADA_SHORT": {
