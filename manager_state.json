@@ -58,44 +58,13 @@
         "2764050099": {
             "v": 50100.0,
             "fresh": false
-        },
-        "2764470140": {
-            "v": 59.728,
-            "fresh": false
-        },
-        "2764563377": {
-            "v": 1454.54765,
-            "fresh": false
-        },
-        "2764569995": {
-            "v": 1454.0,
-            "fresh": false
         }
     },
     "sl_user": {},
     "sl_edited": {},
     "sig_positions": {},
     "sig_dashboard_id": 997,
-    "manual5_positions": {
-        "ETH_SHORT": {
-            "symbol": "ETH",
-            "side": "SHORT",
-            "entry": 1443.8,
-            "margin": 10.13,
-            "leverage": 50.0,
-            "sl": 1454.0,
-            "tps": [
-                1435.46,
-                1427.86,
-                1420.26,
-                1412.66,
-                1405.06
-            ],
-            "stage": 0,
-            "rf1": false,
-            "created": 1796807981.3295262
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 998,
     "rf1_positions": {},
     "rf1_dashboard_id": 999,
