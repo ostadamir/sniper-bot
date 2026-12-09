@@ -40,6 +40,26 @@
                 "fail_count": 0,
                 "created": 1796807748.0206761
             }
+        ],
+        "SOL_SHORT": [
+            {
+                "symbol": "SOL",
+                "side": "SHORT",
+                "entry": 63.03,
+                "sl": 63.697575,
+                "tp1": 62.53,
+                "tp2": 62.02,
+                "tp3": 61.51,
+                "tp4": 61.0,
+                "tp5": 60.49,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1796828526.288769
+            }
         ]
     },
     "limit_orders": {},
