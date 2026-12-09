@@ -54,32 +54,14 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sl_track": {
-        "2764050099": {
-            "v": 50567.8,
-            "fresh": false
-        }
-    },
+    "sl_track": {},
     "sl_user": {},
-    "sl_edited": {
-        "2764050099": true
-    },
+    "sl_edited": {},
     "sig_positions": {},
     "sig_dashboard_id": 997,
     "manual5_positions": {},
     "manual5_dashboard_id": 998,
-    "rf1_positions": {
-        "BTC_SHORT": {
-            "symbol": "BTC",
-            "side": "SHORT",
-            "entry": 47558.0,
-            "margin": 5.0,
-            "leverage": 19.0,
-            "tp1": 46000.0,
-            "stage": 0,
-            "created": 1796822148.833708
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 999,
     "custom_dashboard_id": 996
 }
