@@ -44,7 +44,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535551,
+    "offset": 209535552,
     "dashboard_id": 994,
     "auto_dashboard_id": 995,
     "check_engine_id": 1000,
@@ -68,7 +68,18 @@
     "sig_dashboard_id": 997,
     "manual5_positions": {},
     "manual5_dashboard_id": 998,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "BTC_SHORT": {
+            "symbol": "BTC",
+            "side": "SHORT",
+            "entry": 47558.0,
+            "margin": 5.0,
+            "leverage": 19.0,
+            "tp1": 46000.0,
+            "stage": 0,
+            "created": 1796822148.833708
+        }
+    },
     "rf1_dashboard_id": 999,
     "custom_dashboard_id": 996
 }
