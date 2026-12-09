@@ -60,12 +60,14 @@
             "fresh": true
         },
         "2766430726": {
-            "v": 50033.4,
+            "v": 49975.9,
             "fresh": false
         }
     },
     "sl_user": {},
-    "sl_edited": {},
+    "sl_edited": {
+        "2766430726": true
+    },
     "sig_positions": {},
     "sig_dashboard_id": 997,
     "manual5_positions": {
