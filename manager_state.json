@@ -13,12 +13,7 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sl_track": {
-        "2769982985": {
-            "v": 0.09173,
-            "fresh": false
-        }
-    },
+    "sl_track": {},
     "sl_user": {},
     "sl_edited": {},
     "sig_positions": {},
