@@ -11,7 +11,7 @@ API_ID = int(os.environ["API_ID"])
 API_HASH = os.environ["API_HASH"]
 
 CHANNEL_ID = -1004400244481
-MAX_AGE_SEC = 7200  # 👈 ۲ ساعت، تا اگر گیت‌هاب تاخیر کرد سیگنال از دست نره
+MAX_AGE_SEC = 7200  # ۲ ساعت
 
 PROCESSED_FILE = "processed_signals.json"
 QUEUE_FILE = "pending_signals.txt"
@@ -108,7 +108,6 @@ def run_listener():
                 if "منقضی شده" in text or "تاچ شد" in text or "لغو" in text:
                     continue
 
-                # 👇 پارس کردن با Regex (بدون هوش مصنوعی)
                 if "ENTER" in text_upper and ("STOP LOSS" in text_upper or "STOPLOSS" in text_upper or "SL:" in text_upper):
                     try:
                         symbol_match = re.search(r'([A-Z0-9]+)[/]?USDT', text_upper)
@@ -127,10 +126,12 @@ def run_listener():
                         entry, sl = e_m.group(1), s_m.group(1)
                         if (side == "LONG" and float(sl) >= float(entry)) or (side == "SHORT" and float(sl) <= float(entry)): continue
 
+                        # پیدا کردن تی‌پی‌ها دقیقاً همونطور که توی چنل هست
                         tps_raw = re.findall(r'TP[1-9]\s*[:\-]?\s*' + NUM, text, re.IGNORECASE)
                         tps = [float(x) for x in tps_raw]
                         if not tps: continue
                         
+                        # پر کردن تی‌پی‌های جا افتاده (اگه چنل کمتر از ۵ تا داده باشه)
                         while len(tps) < 5:
                             if len(tps) >= 2: step = abs(tps[-1] - tps[-2])
                             else:
@@ -152,6 +153,7 @@ def run_listener():
 
                         cmd_type = "/auto_limit" if is_limit else "/auto"
                         tag_suffix = f" {current_tag}" if is_limit else ""
+                        # تی‌پی‌ها دقیقاً همونایی هستن که از چنل خونده شدن
                         cmd = f"{cmd_type} {symbol} {side} {entry} {sl} {' '.join([str(x) for x in tps])}{tag_suffix}"
 
                         print(f"🎯 Found Signal: {fingerprint}", flush=True)
