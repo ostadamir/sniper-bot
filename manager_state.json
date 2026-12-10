@@ -34,38 +34,12 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sl_track": {
-        "2768743041": {
-            "v": 0.10016,
-            "fresh": false
-        }
-    },
+    "sl_track": {},
     "sl_user": {},
-    "sl_edited": {
-        "2768743041": true
-    },
+    "sl_edited": {},
     "sig_positions": {},
     "sig_dashboard_id": 997,
-    "manual5_positions": {
-        "ENA_SHORT": {
-            "symbol": "ENA",
-            "side": "SHORT",
-            "entry": 0.10007,
-            "margin": 7.0,
-            "leverage": 49.0,
-            "sl": 0.10185,
-            "tps": [
-                0.09898,
-                0.09733,
-                0.09546,
-                0.093,
-                0.09
-            ],
-            "stage": 0,
-            "rf1": false,
-            "created": 1796889401.1317341
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 998,
     "rf1_positions": {},
     "rf1_dashboard_id": 999,
