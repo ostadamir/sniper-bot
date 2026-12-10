@@ -436,10 +436,12 @@ def handle_new(state, parts, is_isolated=False):
 def handle_auto(state, parts, is_limit=False):
     tag = None
     if is_limit:
-        if len(parts) < 12: notify("❌ /auto_limit بدون هشتگ یا تعداد تارگت کم است."); return
+        if len(parts) != 11: # 👈 FIXED: تعداد کلمات اصلاح شد (کامند + سیمبل + ساید + ورود + استاپ + ۵ تی‌پی + هشتگ = ۱۱)
+            notify("❌ فرمت /auto_limit اشتباه است یا هشتگ ندارد."); return
         tag = parts[-1]; parts = parts[:-1]
 
-    if len(parts) < 11: notify("❌ فرمت اشتباه (نیاز به ۵ تارگت)."); return 
+    if len(parts) != 10: # 👈 FIXED: تعداد کلمات بدون هشتگ
+        notify("❌ فرمت اشتباه (نیاز به ۵ تارگت)."); return 
 
     symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
     try: e = float(parts[3]); s = float(parts[4]); tps = [float(x) for x in parts[5:10]]
@@ -890,8 +892,6 @@ def manage_positions(state):
         m5_key = match_manual5(state, pos, symbol, side) if pos_id not in state["targets"] else None
         rf1_key = match_rf1(state, pos, symbol, side) if pos_id not in state["targets"] else None
 
-        # 👇 بررسی میکنیم که آیا کاربر خودش استاپ بهتری گذاشته یا نه
-        # اگه استاپ بهتری گذاشته باشه، متغیر user_secured_profit برابر True میشه
         user_secured_profit = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
 
         # =====================================================================
@@ -914,7 +914,7 @@ def manage_positions(state):
 
                     if hit_tp2:
                         if user_secured_profit:
-                            rf[pos_id] = True # علامت میزنیم که چک شده، کاربر خودش سود رو سیو کرده
+                            rf[pos_id] = True
                             t["current_stage"] = 1
                             notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                         else:
@@ -928,7 +928,6 @@ def manage_positions(state):
                                 notify(f"🛡️ ریسک‌فری {key_base}: به TP2 رسید، استاپ روی نقطه ورود ({fmt_num(be_price)}) قفل شد.")
         # =====================================================================
 
-        # 👇 پردازش پوزیشن‌های خودکار
         if pos_id in state["targets"]:
             t = state["targets"][pos_id]
             if not t or t.get("closed", False): continue
@@ -961,19 +960,16 @@ def manage_positions(state):
                 if len("\n".join(auto_parts)) + len(card) < 3500: auto_parts.append(card)
                 continue
 
-            # 👇 منطق مخصوص دستی ها (پله ای)
             if not is_isolated:
                 manual_pnl += pnl; manual_margin += margin
                 
             price_10 = entry + ((margin * 0.10) / size if is_long else -(margin * 0.10) / size)
             tol = max(1e-8, price * 1e-5)
             sl0 = t["sl"]
-            # اگه کاربر سود رو سیو نکرده باشه و استاپ صفر باشه، استاپ اولیه رو میذاره
             if not user_secured_profit and (cur_sl == 0 or (t["current_stage"] == 0 and (cur_sl < sl0 - tol if is_long else cur_sl > sl0 + tol))):
                 restore = sl0 if t["current_stage"] == 0 else (price_10 if t["current_stage"] >= 2 else entry)
                 if safe_patch(state, pos_id, restore, cur_tp): cur_sl = restore
 
-            # منطق پله‌ای
             stage, new_sl, new_tp, reason = next_stage(t, is_long, entry, price, roi, price_10, cur_sl, cur_tp, t.get("limit_stage", 99), is_isolated)
             if reason:
                 final_sl = max(cur_sl, new_sl) if is_long else min(cur_sl, new_sl) if cur_sl > 0 else new_sl
@@ -1007,7 +1003,6 @@ def manage_positions(state):
             if len("\n".join(manual_parts)) + len(card) < 3500: manual_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های کاستوم (Custom)
         if is_custom_pos:
             matched_custom_key = None
             for ck, cv in state["custom_positions"].items():
@@ -1039,7 +1034,6 @@ def manage_positions(state):
             changed = False
             reason = ""
 
-            # اگه کاربر استاپ بهتری گذاشته باشه (تو سود)، ربات استاپش رو تغییر نمیده
             if user_secured_profit:
                 pass
             elif stage == 0 and hit(p93):
@@ -1077,7 +1071,6 @@ def manage_positions(state):
             if len("\n".join(custom_parts)) + len(card) < 3500: custom_parts.append(card)
             continue
 
-        # 👇 پردازش سیگنال‌های ۲ یا ۳ تارگته (/sig) - ریسک‌فری روی TP1
         if sig_key:
             c = state["sig_positions"][sig_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
@@ -1116,7 +1109,6 @@ def manage_positions(state):
             if len("\n".join(sig_parts)) + len(card) < 3500: sig_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های دستی ۵ تارگته (/manual5) - با قابلیت RF1
         if m5_key:
             c = state["manual5_positions"][m5_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
@@ -1156,7 +1148,6 @@ def manage_positions(state):
             if len("\n".join(manual5_parts)) + len(card) < 3500: manual5_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های RF1
         if rf1_key:
             c = state["rf1_positions"][rf1_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
@@ -1195,7 +1186,6 @@ def manage_positions(state):
             if len("\n".join(rf1_parts)) + len(card) < 3500: rf1_parts.append(card)
             continue
 
-        # 👇 پردازش پوزیشن‌های دستی (Manual)
         matched_manual_key = None
         for mk, mv in state["manual_positions"].items():
             if mv["symbol"] == symbol and mv["side"] == side:
@@ -1224,13 +1214,11 @@ def manage_positions(state):
 
         manual_unmanaged.append(key_base)
 
-    # 👇 پاکسازی علامت ریسک‌فری پوزیشن‌های بسته‌شده
     for d in ("rf_done", "sl_track", "sl_user", "sl_edited"):
         for k in list(state.get(d, {}).keys()):
             if k not in open_keys:
                 del state[d][k]
 
-    # 👇 بررسی بسته شدن پوزیشن‌ها
     for key in list(state["targets"].keys()):
         if key in open_keys or state["targets"][key].get("closed"): continue
         match = [p for p in closed_positions if str(p.get("id")) == key]
@@ -1267,13 +1255,13 @@ def manage_positions(state):
         resolve_error(state, f"mark_{key}"); resolve_error(state, f"behind_{key}")
         del state["targets"][key]
 
-    # 👇 پاکسازی کامندهای بسته شده
     for d_key, d_val in [("manual_positions", "دستی"), ("custom_positions", "کاستوم"), ("sig_positions", "سیگنال ۲/۳ تارگته"), ("manual5_positions", "دستی ۵ تارگته")]:
         for k in list(state[d_key].keys()):
             if k not in [f"{p['symbol'].replace('USDT', '')}_{p['side']}" for p in open_positions]:
                 notify(f"🏁 پوزیشن {d_val} {k} بسته شد و از لیست خارج شد.")
                 del state[d_key][k]
 
+    # 👈 FIXED: پاکسازی RF1 با شمارنده missing
     for k in list(state.get("rf1_positions", {}).keys()):
         mv = state["rf1_positions"][k]
         found = False
@@ -1284,10 +1272,13 @@ def manage_positions(state):
                 p_lev = float(p.get("leverage") or 0)
                 if abs(p_entry - mv["entry"]) / mv["entry"] < 0.005 and abs(p_margin - mv["margin"]) < 2.0 and p_lev == mv["leverage"]:
                     found = True
+                    mv["missing"] = 0
                     break
         if not found:
-            notify(f"🏁 پوزیشن RF1 {k} بسته شد و از لیست خارج شد.")
-            del state["rf1_positions"][k]
+            mv["missing"] = mv.get("missing", 0) + 1
+            if mv["missing"] >= MISSING_LIMIT:
+                notify(f"🏁 پوزیشن RF1 {k} بعد از {MISSING_LIMIT} بار پیدا نشدن، از لیست خارج شد.")
+                del state["rf1_positions"][k]
 
     if manual_margin > 0:
         non_isolated_positions = [t for t in state["targets"].values() if not t.get("is_auto") and not t.get("is_isolated")]
@@ -1304,7 +1295,6 @@ def manage_positions(state):
                         resolve_error(state, f"patch_{pid}"); resolve_error(state, f"close_{pid}")
                         resolve_error(state, f"mark_{pid}"); resolve_error(state, f"behind_{pid}")
                         state["targets"].pop(pid, None)
-            # return حذف شد تا داشبوردها آپدیت بشن
 
     if not manual_parts[1:]: manual_parts.append("پوزیشن دستی یا سیگنال باز نیست.")
     else: manual_parts.insert(1, f"📈 سود کل (سبد): <code>{manual_pnl:+.2f} USDT</code>")
