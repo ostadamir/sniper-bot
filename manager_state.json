@@ -35,19 +35,13 @@
     "custom_positions": {},
     "rf_done": {},
     "sl_track": {
-        "2769905160": {
-            "v": 1474.71,
-            "fresh": false
-        },
         "2769982985": {
             "v": 0.09173,
             "fresh": false
         }
     },
     "sl_user": {},
-    "sl_edited": {
-        "2769905160": true
-    },
+    "sl_edited": {},
     "sig_positions": {},
     "sig_dashboard_id": 997,
     "manual5_positions": {},
