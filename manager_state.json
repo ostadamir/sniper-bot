@@ -36,27 +36,7 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1061,
-    "manual5_positions": {
-        "ETH_SHORT": {
-            "symbol": "ETH",
-            "side": "SHORT",
-            "entry": 1456.92,
-            "margin": 7.0,
-            "leverage": 40.0,
-            "sl": 1475.0,
-            "tps": [
-                1451.03,
-                1443.07,
-                1435.1,
-                1427.14,
-                1419.17
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 0,
-            "created": 1796983907.5428846
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1062,
     "rf1_positions": {
         "BTC_SHORT_5.0_65.0": {
