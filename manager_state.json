@@ -1,1 +1,23 @@
-{}
+{
+    "targets": {},
+    "pending": {},
+    "limit_orders": {},
+    "queue_retries": {},
+    "offset": 0,
+    "dashboard_id": 1058,
+    "auto_dashboard_id": 1059,
+    "check_engine_id": 1064,
+    "active_errors": {},
+    "day": "2026-12-11",
+    "day_balance": 35.663244049672535,
+    "manual_positions": {},
+    "custom_positions": {},
+    "rf_done": {},
+    "sig_positions": {},
+    "sig_dashboard_id": 1061,
+    "manual5_positions": {},
+    "manual5_dashboard_id": 1062,
+    "rf1_positions": {},
+    "rf1_dashboard_id": 1063,
+    "custom_dashboard_id": 1060
+}
