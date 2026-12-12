@@ -44,7 +44,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535567,
+    "offset": 209535568,
     "dashboard_id": 1058,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -75,6 +75,25 @@
             "rf1": false,
             "missing": 0,
             "created": 1797004597.2391038
+        },
+        "BNB_LONG": {
+            "symbol": "BNB",
+            "side": "LONG",
+            "entry": 450.23,
+            "margin": 5.85,
+            "leverage": 59.0,
+            "sl": 445.0,
+            "tps": [
+                451.68,
+                453.2,
+                454.72,
+                456.24,
+                457.76
+            ],
+            "stage": 0,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797097898.4011335
         }
     },
     "manual5_dashboard_id": 1062,
