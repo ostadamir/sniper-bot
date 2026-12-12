@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535565,
+    "offset": 209535566,
     "dashboard_id": 1058,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -69,6 +69,17 @@
             "stage": 0,
             "missing": 0,
             "created": 1797004772.2001927
+        },
+        "XRP_SHORT_3.0_61.0": {
+            "symbol": "XRP",
+            "side": "SHORT",
+            "entry": 0.7798,
+            "margin": 3.0,
+            "leverage": 61.0,
+            "tp1": 0.779,
+            "stage": 1,
+            "missing": 0,
+            "created": 1797060665.8054085
         }
     },
     "rf1_dashboard_id": 1063,
