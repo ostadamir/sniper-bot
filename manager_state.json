@@ -1,6 +1,27 @@
 {
     "targets": {},
-    "pending": {},
+    "pending": {
+        "SOL_LONG": [
+            {
+                "symbol": "SOL",
+                "side": "LONG",
+                "entry": 57.77,
+                "sl": 57.275575,
+                "tp1": 58.12,
+                "tp2": 58.47,
+                "tp3": 58.82,
+                "tp4": 59.17,
+                "tp5": 59.52,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1797070300.260532
+            }
+        ]
+    },
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535566,
