@@ -55,25 +55,6 @@
             "rf1": false,
             "missing": 0,
             "created": 1797004597.2391038
-        },
-        "SOL_LONG": {
-            "symbol": "SOL",
-            "side": "LONG",
-            "entry": 57.92,
-            "margin": 5.82,
-            "leverage": 40.0,
-            "sl": 57.2,
-            "tps": [
-                58.12,
-                58.47,
-                58.82,
-                59.17,
-                59.52
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 0,
-            "created": 1797070713.6384583
         }
     },
     "manual5_dashboard_id": 1062,
