@@ -36,27 +36,7 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1061,
-    "manual5_positions": {
-        "ETH_LONG": {
-            "symbol": "ETH",
-            "side": "LONG",
-            "entry": 1443.28,
-            "margin": 5.0,
-            "leverage": 40.0,
-            "sl": 1385.0,
-            "tps": [
-                1435.85,
-                1456.22,
-                1476.6,
-                1496.97,
-                1517.35
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 0,
-            "created": 1797004597.2391038
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1062,
     "rf1_positions": {
         "ETH_LONG_3.0_18.0": {
@@ -67,7 +47,7 @@
             "leverage": 18.0,
             "tp1": 1495.7,
             "stage": 0,
-            "missing": 0,
+            "missing": 1,
             "created": 1797004772.2001927
         }
     },
