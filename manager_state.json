@@ -20,6 +20,26 @@
                 "fail_count": 0,
                 "created": 1797243954.8935144
             }
+        ],
+        "BNB_SHORT": [
+            {
+                "symbol": "BNB",
+                "side": "SHORT",
+                "entry": 444.66,
+                "sl": 447.56165,
+                "tp1": 442.87,
+                "tp2": 441.08,
+                "tp3": 439.28,
+                "tp4": 437.49,
+                "tp5": 435.70000000000005,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1797276889.4516165
+            }
         ]
     },
     "limit_orders": {},
