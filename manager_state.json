@@ -58,19 +58,7 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {
-        "ENA_SHORT_4.5_40.0": {
-            "symbol": "ENA",
-            "side": "SHORT",
-            "entry": 0.10344,
-            "margin": 4.5,
-            "leverage": 40.0,
-            "tp1": 0.10241,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797242922.9640143
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
