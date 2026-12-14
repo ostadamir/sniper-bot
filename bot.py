@@ -169,14 +169,17 @@ def patch_tpsl(state, pos_id, sl_value, tp_value):
     return False
 
 def get_recent_high_low(symbol, start_ts):
+    # 👈 FIXED: استفاده از OKX برای دیتای دقیق کندل‌ها
     try:
-        url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={int(start_ts*1000)}&limit=1000"
+        instId = f"{symbol}-USDT-SWAP"
+        url = f"https://www.okx.com/api/v5/market/history-candles?instId={instId}&bar=1m&after={int(time.time()*1000)}&limit=300"
         res = requests.get(url, timeout=5).json()
-        if res.get("retCode") == 0:
-            klines = res.get("result", {}).get("list", [])
-            if klines:
-                highs = [float(k[2]) for k in klines]
-                lows = [float(k[3]) for k in klines]
+        if res.get("code") == "0":
+            klines = res.get("data", [])
+            filtered = [k for k in klines if int(k[0]) >= int(start_ts*1000)]
+            if filtered:
+                highs = [float(k[2]) for k in filtered]
+                lows = [float(k[3]) for k in filtered]
                 return max(highs), min(lows)
     except Exception as e:
         print(f"Historical Check Error: {e}", flush=True)
@@ -436,11 +439,11 @@ def handle_new(state, parts, is_isolated=False):
 def handle_auto(state, parts, is_limit=False):
     tag = None
     if is_limit:
-        if len(parts) != 11: # 👈 FIXED: تعداد کلمات اصلاح شد (کامند + سیمبل + ساید + ورود + استاپ + ۵ تی‌پی + هشتگ = ۱۱)
+        if len(parts) != 11:
             notify("❌ فرمت /auto_limit اشتباه است یا هشتگ ندارد."); return
         tag = parts[-1]; parts = parts[:-1]
 
-    if len(parts) != 10: # 👈 FIXED: تعداد کلمات بدون هشتگ
+    if len(parts) != 10:
         notify("❌ فرمت اشتباه (نیاز به ۵ تارگت)."); return 
 
     symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
@@ -562,7 +565,8 @@ def handle_rf1(state, parts):
     key = f"{symbol}_{sd}_{margin}_{lev}" 
     state.setdefault("rf1_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
-        "tp1": tps[0], "stage": 0, "missing": 0, "created": time.time()
+        "tp1": tps[0], "stage": 0, "missing": 0, 
+        "created": time.time() - 7200 # 👈 FIXED: 2 ساعت به عقب برمیگردیم تا کندل‌های قبلی هم چک شوند
     }
     notify(f"🛡️ پوزیشن RF1 {key} ثبت شد.\nریسک‌فری فقط روی TP1 ({tps[0]}) | تارگت صرافی دست‌نخورده می‌ماند")
 
@@ -584,7 +588,8 @@ def handle_manual5(state, parts):
     key = f"{symbol}_{sd}"
     state.setdefault("manual5_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
-        "sl": sl, "tps": tps, "stage": 0, "rf1": rf1, "missing": 0, "created": time.time()
+        "sl": sl, "tps": tps, "stage": 0, "rf1": rf1, "missing": 0, 
+        "created": time.time() - 7200 # 👈 FIXED: 2 ساعت به عقب
     }
     rf_text = "TP1" if rf1 else "TP2"
     notify(f"🖐️ پوزیشن دستی ۵ تارگته {key} ثبت شد.\nریسک‌فری روی {rf_text} | خارج از سود سبد")
@@ -603,7 +608,8 @@ def handle_custom(state, parts):
     state["custom_positions"][key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
         "sl": sl, "tp1": tps[0], "tp2": tps[1], "tp3": tps[2], "tp4": tps[3],
-        "stage": 0, "missing": 0, "created": time.time()
+        "stage": 0, "missing": 0, 
+        "created": time.time() - 7200 # 👈 FIXED: 2 ساعت به عقب
     }
     notify(f"⚙️ پوزیشن کاستوم {key} ثبت شد.\nمدیریت استاپ اختصاصی | خارج از سود سبد")
 
@@ -637,7 +643,8 @@ def handle_sig(state, parts):
     key = f"{symbol}_{sd}"
     state.setdefault("sig_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
-        "sl": sl, "tps": tps, "stage": 0, "missing": 0, "created": time.time()
+        "sl": sl, "tps": tps, "stage": 0, "missing": 0, 
+        "created": time.time() - 7200 # 👈 FIXED: 2 ساعت به عقب
     }
     notify(f"📐 سیگنال {len(tps)} تارگته {key} ثبت شد.\nریسک‌فری روی TP1 | خارج از سود سبد")
 
@@ -1261,7 +1268,6 @@ def manage_positions(state):
                 notify(f"🏁 پوزیشن {d_val} {k} بسته شد و از لیست خارج شد.")
                 del state[d_key][k]
 
-    # 👈 FIXED: پاکسازی RF1 با شمارنده missing
     for k in list(state.get("rf1_positions", {}).keys()):
         mv = state["rf1_positions"][k]
         found = False
