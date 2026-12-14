@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "ETH_SHORT": [
-            {
-                "symbol": "ETH",
-                "side": "SHORT",
-                "entry": 1482.31,
-                "sl": 1490.605775,
-                "tp1": 1477.78,
-                "tp2": 1473.24,
-                "tp3": 1468.71,
-                "tp4": 1464.17,
-                "tp5": 1459.63,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797172366.7161422
-            }
-        ],
         "ETH_LONG": [
             {
                 "symbol": "ETH",
