@@ -44,7 +44,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535570,
+    "offset": 209535571,
     "dashboard_id": 1058,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -58,7 +58,19 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "ENA_SHORT_7.17_54.0": {
+            "symbol": "ENA",
+            "side": "SHORT",
+            "entry": 0.10302,
+            "margin": 7.17,
+            "leverage": 54.0,
+            "tp1": 0.10221,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797244852.1740086
+        }
+    },
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
