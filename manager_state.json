@@ -45,7 +45,7 @@
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535573,
-    "dashboard_id": 1058,
+    "dashboard_id": null,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
     "active_errors": {},
