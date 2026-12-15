@@ -565,7 +565,7 @@ def handle_rf1(state, parts):
     state.setdefault("rf1_positions", {})[key] = {
         "symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev,
         "tp1": tps[0], "stage": 0, "missing": 0, 
-        "created": time.time() # 👈 FIXED: زمان دقیق ثبت، نه ۲ ساعت قبل
+        "created": time.time()
     }
     notify(f"🛡️ پوزیشن RF1 {key} ثبت شد.\nریسک‌فری فقط روی TP1 ({tps[0]}) | تارگت صرافی دست‌نخورده می‌ماند")
 
@@ -924,8 +924,8 @@ def manage_positions(state):
                             t["current_stage"] = 1
                             notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                         else:
-                            be_price = entry * (1.0012 if is_long else 0.9988)
-                            behind = (is_long and be_price >= price) or (not is_long and be_price <= price) # 👈 FIXED
+                            be_price = entry  # 👈 بدون بافر
+                            behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                             if not behind and safe_patch(state, pos_id, be_price, cur_tp if cur_tp > 0 else 0):
                                 rf[pos_id] = True
                                 cur_sl = be_price
@@ -1098,8 +1098,8 @@ def manage_positions(state):
                         c["stage"] = 1
                         notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                     else:
-                        be_price = entry * (1.0012 if is_long else 0.9988)
-                        behind = (is_long and be_price >= price) or (not is_long and be_price <= price) # 👈 FIXED
+                        be_price = entry  # 👈 بدون بافر
+                        behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                         if not behind and safe_patch(state, pos_id, be_price, cur_tp):
                             c["stage"] = 1
                             cur_sl = be_price
@@ -1138,8 +1138,8 @@ def manage_positions(state):
                         c["stage"] = 1
                         notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                     else:
-                        be_price = entry * (1.0012 if is_long else 0.9988)
-                        behind = (is_long and be_price >= price) or (not is_long and be_price <= price) # 👈 FIXED
+                        be_price = entry  # 👈 بدون بافر
+                        behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                         if not behind and safe_patch(state, pos_id, be_price, cur_tp):
                             c["stage"] = 1
                             cur_sl = be_price
@@ -1177,8 +1177,8 @@ def manage_positions(state):
                         c["stage"] = 1
                         notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                     else:
-                        be_price = entry * (1.0012 if is_long else 0.9988)
-                        behind = (is_long and be_price >= price) or (not is_long and be_price <= price) # 👈 FIXED
+                        be_price = entry  # 👈 بدون بافر
+                        behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                         if not behind and safe_patch(state, pos_id, be_price, cur_tp):
                             c["stage"] = 1
                             cur_sl = be_price
