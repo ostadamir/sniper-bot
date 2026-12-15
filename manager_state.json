@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535573,
+    "offset": 209535574,
     "dashboard_id": 1136,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -38,7 +38,19 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "BCH_LONG_7.0_61.0": {
+            "symbol": "BCH",
+            "side": "LONG",
+            "entry": 179.71,
+            "margin": 7.0,
+            "leverage": 61.0,
+            "tp1": 181.16,
+            "stage": 0,
+            "missing": 1,
+            "created": 1797331003.9647303
+        }
+    },
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
