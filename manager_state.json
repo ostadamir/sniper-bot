@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "ETH_LONG": [
-            {
-                "symbol": "ETH",
-                "side": "LONG",
-                "entry": 1455.52,
-                "sl": 1444.6112,
-                "tp1": 1462.66,
-                "tp2": 1469.0,
-                "tp3": 1476.95,
-                "tp4": 1484.1,
-                "tp5": 1491.2499999999998,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797243954.8935144
-            }
-        ],
         "BNB_SHORT": [
             {
                 "symbol": "BNB",
