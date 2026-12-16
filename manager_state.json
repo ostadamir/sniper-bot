@@ -19,6 +19,24 @@
                 "limit_stage": 99,
                 "fail_count": 0,
                 "created": 1797354464.3312962
+            },
+            {
+                "symbol": "BNB",
+                "side": "SHORT",
+                "entry": 427.07,
+                "sl": 430.067675,
+                "tp1": 425.22,
+                "tp2": 423.22,
+                "tp3": 421.3,
+                "tp4": 419.38,
+                "tp5": 417.46,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1797417216.7054784
             }
         ],
         "ETH_SHORT": [
