@@ -58,19 +58,7 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {
-        "ETH_SHORT_10.0_50.0": {
-            "symbol": "ETH",
-            "side": "SHORT",
-            "entry": 1396.14,
-            "margin": 10.0,
-            "leverage": 50.0,
-            "tp1": 1388.43,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797407744.4730957
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
