@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535580,
+    "offset": 209535581,
     "dashboard_id": 1152,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -17,7 +17,19 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "DOGE_SHORT_10.0_50.0": {
+            "symbol": "DOGE",
+            "side": "SHORT",
+            "entry": 0.04572,
+            "margin": 10.0,
+            "leverage": 50.0,
+            "tp1": 0.04547,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797518330.6384022
+        }
+    },
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
