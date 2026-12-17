@@ -168,21 +168,76 @@ def patch_tpsl(state, pos_id, sl_value, tp_value):
         time.sleep(2)
     return False
 
-def get_recent_high_low(symbol, start_ts):
+def get_recent_high_low(state, symbol, start_ts):
+    """تلاش چند صرافی برای گرفتن سقف/کف کندل‌های ۱ دقیقه‌ای از start_ts تا الان"""
+    now_ms = int(time.time() * 1000)
+    start_ms = int(start_ts * 1000)
+    errors = []
+    
+    # 1) OKX
     try:
         instId = f"{symbol}-USDT-SWAP"
-        url = f"https://www.okx.com/api/v5/market/history-candles?instId={instId}&bar=1m&after={int(time.time()*1000)}&limit=300"
-        res = requests.get(url, timeout=5).json()
-        if res.get("code") == "0":
-            klines = res.get("data", [])
-            filtered = [k for k in klines if int(k[0]) >= int(start_ts*1000)]
-            if filtered:
-                highs = [float(k[2]) for k in filtered]
-                lows = [float(k[3]) for k in filtered]
-                return max(highs), min(lows)
+        url = f"https://www.okx.com/api/v5/market/history-candles?instId={instId}&bar=1m&after={now_ms}&limit=100"
+        r = requests.get(url, timeout=6).json()
+        if r.get("code") == "0" and r.get("data"):
+            kl = [k for k in r["data"] if int(k[0]) >= start_ms]
+            if kl:
+                return max(float(k[2]) for k in kl), min(float(k[3]) for k in kl)
+        errors.append(f"OKX:{r.get('code')}:{str(r.get('msg'))[:40]}")
     except Exception as e:
-        print(f"Historical Check Error: {e}", flush=True)
+        errors.append(f"OKX:{str(e)[:60]}")
+    
+    # 2) Bybit
+    try:
+        url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={start_ms}&limit=1000"
+        r = requests.get(url, timeout=6).json()
+        if r.get("retCode") == 0 and r.get("result", {}).get("list"):
+            kl = r["result"]["list"]
+            return max(float(k[2]) for k in kl), min(float(k[3]) for k in kl)
+        errors.append(f"Bybit:{r.get('retCode')}:{str(r.get('retMsg'))[:40]}")
+    except Exception as e:
+        errors.append(f"Bybit:{str(e)[:60]}")
+    
+    # 3) KuCoin
+    try:
+        url = f"https://api.kucoin.com/api/v1/market/candles?type=1min&symbol={symbol}-USDT&startAt={int(start_ts)}"
+        r = requests.get(url, timeout=6).json()
+        if r.get("code") == "200000" and r.get("data"):
+            kl = r["data"]
+            return max(float(k[3]) for k in kl), min(float(k[4]) for k in kl)
+        errors.append(f"KuCoin:{r.get('code')}")
+    except Exception as e:
+        errors.append(f"KuCoin:{str(e)[:60]}")
+    
+    # 4) Binance
+    try:
+        url = f"https://api.binance.com/api/v3/klines?symbol={symbol}USDT&interval=1m&startTime={start_ms}&limit=1000"
+        r = requests.get(url, timeout=6).json()
+        if isinstance(r, list) and r:
+            return max(float(k[2]) for k in r), min(float(k[3]) for k in r)
+        errors.append(f"Binance:{str(r)[:60]}")
+    except Exception as e:
+        errors.append(f"Binance:{str(e)[:60]}")
+    
+    report_error(state, "hist_api", "خطای دریافت کندل تاریخی", " | ".join(errors)[:200], "🟡")
     return None, None
+
+def history_hit(state, pos_id, tp_val, is_long, symbol, created, price):
+    """آیا TP قبلاً (الان یا در گذشته) لمس شده؟
+    خروجی: 'now' | 'local' | 'history' | None"""
+    if (is_long and price >= tp_val) or (not is_long and price <= tp_val):
+        return "now"
+    # اول از سقف/کف محلی که خود ربات ثبت کرده
+    ex = state.get("price_ext", {}).get(pos_id)
+    if ex:
+        if (is_long and ex.get("hi", price) >= tp_val) or (not is_long and ex.get("lo", price) <= tp_val):
+            return "local"
+    # بعد از API های خارجی
+    h, l = get_recent_high_low(state, symbol, created)
+    if h and l:
+        if (is_long and h >= tp_val) or (not is_long and l <= tp_val):
+            return "history"
+    return None
 
 def safe_patch(state, pos_id, sl_value, tp_value):
     return patch_tpsl(state, pos_id, sl_value, tp_value)
@@ -332,7 +387,8 @@ def new_state(): return {
     "manual_positions": {}, "custom_positions": {}, "rf_done": {},
     "sig_positions": {}, "sig_dashboard_id": None,
     "manual5_positions": {}, "manual5_dashboard_id": None,
-    "rf1_positions": {}, "rf1_dashboard_id": None
+    "rf1_positions": {}, "rf1_dashboard_id": None,
+    "price_ext": {}
 }
 
 def load_state():
@@ -884,6 +940,16 @@ def manage_positions(state):
         cur_tp = float(pos.get("takeProfit") or 0)
         is_long = (side == "LONG")
         
+        # 👇 ثبت سقف/کف محلی (قابل اتکا برای تشخیص لمس TP حتی در خواب ربات)
+        if price > 0:
+            ext = state.setdefault("price_ext", {})
+            ex = ext.get(pos_id)
+            if ex is None:
+                ext[pos_id] = {"lo": price, "hi": price}
+            else:
+                if price < ex.get("lo", price): ex["lo"] = price
+                if price > ex.get("hi", price): ex["hi"] = price
+        
         is_custom_pos = False
         for ck, cv in state["custom_positions"].items():
             if cv["symbol"] == symbol and cv["side"] == side:
@@ -901,7 +967,7 @@ def manage_positions(state):
         user_secured_profit = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
 
         # =====================================================================
-        # 👇 ریسک‌فری پوزیشن‌های AUTO: با رسیدن به TP2
+        # 👇 ریسک‌فری پوزیشن‌های AUTO: با رسیدن به TP2 (تشخیص now / local / history)
         # =====================================================================
         rf = state.setdefault("rf_done", {})
         if entry > 0 and price > 0 and pos_id not in rf and pos_id in state["targets"]:
@@ -909,22 +975,17 @@ def manage_positions(state):
             if t.get("is_auto"):
                 tp2_val = t.get("tp2", 0)
                 if tp2_val > 0:
-                    hit_tp2 = (price >= tp2_val) if is_long else (price <= tp2_val)
-                    
-                    if not hit_tp2:
-                        h, l = get_recent_high_low(symbol, t.get("created", now_ts - 3600))
-                        if h and l:
-                            hit_tp2 = (h >= tp2_val) if is_long else (l <= tp2_val)
-                            if hit_tp2:
-                                notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP2 ({tp2_val}) رسیده بود.")
+                    src = history_hit(state, pos_id, tp2_val, is_long, symbol, t.get("created", now_ts - 3600), price)
+                    if src and src != "now":
+                        notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP2 ({tp2_val}) رسیده بود. (منبع: {src})")
 
-                    if hit_tp2:
+                    if src:
                         if user_secured_profit:
                             rf[pos_id] = True
                             t["current_stage"] = 1
                             notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                         else:
-                            be_price = entry  # 👈 بدون بافر
+                            be_price = entry
                             behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                             if not behind and safe_patch(state, pos_id, be_price, cur_tp if cur_tp > 0 else 0):
                                 rf[pos_id] = True
@@ -1083,22 +1144,16 @@ def manage_positions(state):
             
             if c.get("stage", 0) == 0:
                 tp1_val = c["tps"][0]
-                hit_now = (price >= tp1_val) if is_long else (price <= tp1_val)
-                hit_tp1 = hit_now
-                
-                if not hit_tp1:
-                    h, l = get_recent_high_low(symbol, c.get("created", now_ts))
-                    if h and l:
-                        hit_tp1 = (h >= tp1_val) if is_long else (l <= tp1_val)
-                        if hit_tp1:
-                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP1 ({tp1_val}) رسیده بود.")
+                src = history_hit(state, pos_id, tp1_val, is_long, symbol, c.get("created", now_ts), price)
+                if src and src != "now":
+                    notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP1 ({tp1_val}) رسیده بود. (منبع: {src})")
 
-                if hit_tp1:
+                if src:
                     if user_secured_profit:
                         c["stage"] = 1
                         notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                     else:
-                        be_price = entry  # 👈 بدون بافر
+                        be_price = entry
                         behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                         if not behind and safe_patch(state, pos_id, be_price, cur_tp):
                             c["stage"] = 1
@@ -1123,22 +1178,16 @@ def manage_positions(state):
             if c.get("stage", 0) == 0:
                 trigger_tp_idx = 0 if c.get("rf1") else 1
                 tp_val = c["tps"][trigger_tp_idx]
-                hit_now = (price >= tp_val) if is_long else (price <= tp_val)
-                hit_tp = hit_now
-                
-                if not hit_tp:
-                    h, l = get_recent_high_low(symbol, c.get("created", now_ts))
-                    if h and l:
-                        hit_tp = (h >= tp_val) if is_long else (l <= tp_val)
-                        if hit_tp:
-                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP{trigger_tp_idx+1} ({tp_val}) رسیده بود.")
+                src = history_hit(state, pos_id, tp_val, is_long, symbol, c.get("created", now_ts), price)
+                if src and src != "now":
+                    notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP{trigger_tp_idx+1} ({tp_val}) رسیده بود. (منبع: {src})")
 
-                if hit_tp:
+                if src:
                     if user_secured_profit:
                         c["stage"] = 1
                         notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                     else:
-                        be_price = entry  # 👈 بدون بافر
+                        be_price = entry
                         behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                         if not behind and safe_patch(state, pos_id, be_price, cur_tp):
                             c["stage"] = 1
@@ -1162,22 +1211,16 @@ def manage_positions(state):
             
             if c.get("stage", 0) == 0:
                 tp1_val = c["tp1"]
-                hit_now = (price >= tp1_val) if is_long else (price <= tp1_val)
-                hit_tp1 = hit_now
-                
-                if not hit_tp1:
-                    h, l = get_recent_high_low(symbol, c.get("created", now_ts))
-                    if h and l:
-                        hit_tp1 = (h >= tp1_val) if is_long else (l <= tp1_val)
-                        if hit_tp1:
-                            notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP1 ({tp1_val}) رسیده بود.")
+                src = history_hit(state, pos_id, tp1_val, is_long, symbol, c.get("created", now_ts), price)
+                if src and src != "now":
+                    notify(f"🕰️ {key_base}: ربات خواب بود ولی متوجه شد که قبلاً به TP1 ({tp1_val}) رسیده بود. (منبع: {src})")
 
-                if hit_tp1:
+                if src:
                     if user_secured_profit:
                         c["stage"] = 1
                         notify(f"✋ {key_base}: شما استاپ را در سود ({fmt_num(cur_sl)}) تنظیم کردید. ربات استاپ شما را تغییر نداد.")
                     else:
-                        be_price = entry  # 👈 بدون بافر
+                        be_price = entry
                         behind = (is_long and be_price >= price) or (not is_long and be_price <= price)
                         if not behind and safe_patch(state, pos_id, be_price, cur_tp):
                             c["stage"] = 1
@@ -1223,7 +1266,13 @@ def manage_positions(state):
 
         manual_unmanaged.append(key_base)
 
-    for d in ("rf_done", "sl_track", "sl_user", "sl_edited"):
+    # 👇 پاکسازی داده‌های سقف/کف پوزیشن‌های بسته شده
+    ext = state.setdefault("price_ext", {})
+    for k in list(ext.keys()):
+        if k not in open_keys:
+            del ext[k]
+
+    for d in ("rf_done",):
         for k in list(state.get(d, {}).keys()):
             if k not in open_keys:
                 del state[d][k]
