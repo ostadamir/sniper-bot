@@ -47,7 +47,7 @@
             "leverage": 50.0,
             "tp1": 1391.75,
             "stage": 0,
-            "missing": 0,
+            "missing": 1,
             "created": 1797500260.172514
         }
     },
