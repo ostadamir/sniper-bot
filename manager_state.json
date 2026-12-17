@@ -1,27 +1,6 @@
 {
     "targets": {},
-    "pending": {
-        "BNB_SHORT": [
-            {
-                "symbol": "BNB",
-                "side": "SHORT",
-                "entry": 427.07,
-                "sl": 430.067675,
-                "tp1": 425.22,
-                "tp2": 423.22,
-                "tp3": 421.3,
-                "tp4": 419.38,
-                "tp5": 417.46,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797417216.7054784
-            }
-        ]
-    },
+    "pending": {},
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535580,
@@ -38,19 +17,7 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {
-        "ETH_SHORT_11.0_50.0": {
-            "symbol": "ETH",
-            "side": "SHORT",
-            "entry": 1404.29,
-            "margin": 11.0,
-            "leverage": 50.0,
-            "tp1": 1391.75,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797500260.172514
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
