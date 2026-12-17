@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535579,
+    "offset": 209535580,
     "dashboard_id": 1152,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -38,7 +38,19 @@
     "sig_dashboard_id": 1061,
     "manual5_positions": {},
     "manual5_dashboard_id": 1062,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "ETH_SHORT_11.0_50.0": {
+            "symbol": "ETH",
+            "side": "SHORT",
+            "entry": 1404.29,
+            "margin": 11.0,
+            "leverage": 50.0,
+            "tp1": 1391.75,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797500260.172514
+        }
+    },
     "rf1_dashboard_id": 1063,
     "custom_dashboard_id": 1060
 }
