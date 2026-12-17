@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535582,
+    "offset": 209535583,
     "dashboard_id": 1152,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -36,7 +36,27 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1061,
-    "manual5_positions": {},
+    "manual5_positions": {
+        "BNB_SHORT": {
+            "symbol": "BNB",
+            "side": "SHORT",
+            "entry": 440.55,
+            "margin": 9.0,
+            "leverage": 59.0,
+            "sl": 445.0,
+            "tps": [
+                439.79,
+                437.59,
+                435.39,
+                433.19,
+                430.98
+            ],
+            "stage": 0,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797522520.2864194
+        }
+    },
     "manual5_dashboard_id": 1062,
     "rf1_positions": {},
     "rf1_dashboard_id": 1063,
