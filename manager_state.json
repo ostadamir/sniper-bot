@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535583,
+    "offset": 209535584,
     "dashboard_id": 1152,
     "auto_dashboard_id": 1059,
     "check_engine_id": 1064,
@@ -40,5 +40,6 @@
     "manual5_dashboard_id": 1062,
     "rf1_positions": {},
     "rf1_dashboard_id": 1063,
-    "custom_dashboard_id": 1060
+    "custom_dashboard_id": 1060,
+    "price_ext": {}
 }
