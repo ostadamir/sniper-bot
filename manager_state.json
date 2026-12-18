@@ -51,7 +51,7 @@
                 54.07,
                 53.75
             ],
-            "stage": 0,
+            "stage": 1,
             "rf1": false,
             "missing": 0,
             "created": 1797587268.888632
@@ -82,9 +82,10 @@
             "hi": 55.47
         },
         "2797005045": {
-            "lo": 0.04536,
+            "lo": 0.04535,
             "hi": 0.04602
         }
     },
-    "custom_dashboard_id": 1194
+    "custom_dashboard_id": 1194,
+    "hist_check_ts": {}
 }
