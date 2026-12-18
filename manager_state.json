@@ -44,7 +44,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535589,
+    "offset": 209535590,
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1198,
@@ -56,16 +56,38 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1195,
-    "manual5_positions": {},
+    "manual5_positions": {
+        "AVAX_LONG_5.94_5_65": {
+            "symbol": "AVAX",
+            "side": "LONG",
+            "entry": 5.94,
+            "margin": 5.0,
+            "leverage": 65.0,
+            "sl": 5.862,
+            "tps": [
+                5.98,
+                6.029,
+                6.079,
+                6.128,
+                6.178
+            ],
+            "stage": 0,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797607368.3476474
+        }
+    },
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2797738528": {
             "lo": 5.934,
-            "hi": 5.946
+            "hi": 5.957
         }
     },
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {}
+    "hist_check_ts": {
+        "2797738528": 1797607369.379912
+    }
 }
