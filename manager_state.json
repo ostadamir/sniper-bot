@@ -20,6 +20,26 @@
                 "fail_count": 0,
                 "created": 1797586915.6455479
             }
+        ],
+        "AVAX_LONG": [
+            {
+                "symbol": "AVAX",
+                "side": "LONG",
+                "entry": 5.931,
+                "sl": 5.8621725,
+                "tp1": 5.98,
+                "tp2": 6.029,
+                "tp3": 6.079,
+                "tp4": 6.128,
+                "tp5": 6.178,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1797607010.9874976
+            }
         ]
     },
     "limit_orders": {},
@@ -66,11 +86,15 @@
     "price_ext": {
         "2797681835": {
             "lo": 55.37,
-            "hi": 55.61
+            "hi": 55.64
         },
         "2797685577": {
             "lo": 0.0461,
             "hi": 0.04635
+        },
+        "2797734721": {
+            "lo": 5.945,
+            "hi": 5.945
         }
     },
     "custom_dashboard_id": 1194,
