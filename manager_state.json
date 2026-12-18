@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535587,
+    "offset": 209535589,
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1198,
@@ -38,18 +38,44 @@
     "sig_dashboard_id": 1195,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "SOL_SHORT_55.52_5_81": {
+            "symbol": "SOL",
+            "side": "SHORT",
+            "entry": 55.52,
+            "margin": 5.0,
+            "leverage": 81.0,
+            "tp1": 54.71,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797606081.3764877
+        },
+        "DOGE_SHORT_0.04609_5_49": {
+            "symbol": "DOGE",
+            "side": "SHORT",
+            "entry": 0.04609,
+            "margin": 5.0,
+            "leverage": 49.0,
+            "tp1": 0.0455,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797606081.731351
+        }
+    },
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2797681835": {
             "lo": 55.37,
-            "hi": 55.53
+            "hi": 55.54
         },
         "2797685577": {
             "lo": 0.0461,
-            "hi": 0.04616
+            "hi": 0.04625
         }
     },
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {}
+    "hist_check_ts": {
+        "2797685577": 1797606084.9558063,
+        "2797681835": 1797606085.1430542
+    }
 }
