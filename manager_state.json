@@ -1,6 +1,27 @@
 {
     "targets": {},
-    "pending": {},
+    "pending": {
+        "SOL_SHORT": [
+            {
+                "symbol": "SOL",
+                "side": "SHORT",
+                "entry": 55.35,
+                "sl": 55.818375,
+                "tp1": 55.03,
+                "tp2": 54.71,
+                "tp3": 54.39,
+                "tp4": 54.07,
+                "tp5": 53.75,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1797586915.6455479
+            }
+        ]
+    },
     "limit_orders": {},
     "queue_retries": {},
     "offset": 0,
@@ -19,6 +40,11 @@
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
-    "price_ext": {},
+    "price_ext": {
+        "2796980845": {
+            "lo": 55.21,
+            "hi": 55.21
+        }
+    },
     "custom_dashboard_id": 1194
 }
