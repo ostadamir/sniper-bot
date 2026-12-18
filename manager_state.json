@@ -28,15 +28,7 @@
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1198,
-    "active_errors": {
-        "hist_api": {
-            "title": "\u062e\u0637\u0627\u06cc \u062f\u0631\u06cc\u0627\u0641\u062a \u06a9\u0646\u062f\u0644 \u062a\u0627\u0631\u06cc\u062e\u06cc",
-            "details": "OKX:0: | Bybit:Expecting property name enclosed in double quotes: line 2 co | KuCoin:200000 | Binance:{'code': 0, 'msg': \"Service unavailable from a restricted lo",
-            "level": "\ud83d\udfe1",
-            "time": "10:21",
-            "ts": 1797589277.1341872
-        }
-    },
+    "active_errors": {},
     "day": "2026-12-18",
     "day_balance": 53.31257883402878,
     "manual_positions": {},
