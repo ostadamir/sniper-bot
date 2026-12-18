@@ -53,35 +53,14 @@
             ],
             "stage": 1,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1797587268.888632
         }
     },
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "DOGE_SHORT_4.0_49.0": {
-            "symbol": "DOGE",
-            "side": "SHORT",
-            "entry": 0.04571,
-            "margin": 4.0,
-            "leverage": 49.0,
-            "tp1": 0.04534,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797589274.8842857
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
-    "price_ext": {
-        "2796980845": {
-            "lo": 54.68,
-            "hi": 55.47
-        },
-        "2796988561": {
-            "lo": 54.68,
-            "hi": 55.47
-        }
-    },
+    "price_ext": {},
     "custom_dashboard_id": 1194,
     "hist_check_ts": {}
 }
