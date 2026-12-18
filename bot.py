@@ -169,70 +169,115 @@ def patch_tpsl(state, pos_id, sl_value, tp_value):
     return False
 
 def get_recent_high_low(state, symbol, start_ts):
-    """تلاش چند صرافی برای گرفتن سقف/کف کندل‌های ۱ دقیقه‌ای از start_ts تا الان"""
+    """تلاش چند صرافی از IP گیت‌هاب برای گرفتن سقف/کف کندل‌های ۱ دقیقه‌ای از start_ts تا الان"""
     now_ms = int(time.time() * 1000)
+    now_s = int(time.time())
     start_ms = int(start_ts * 1000)
+    start_s = int(start_ts)
     errors = []
+    UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     
-    # 1) OKX
+    # 1) OKX — بازار اسپات‌پِرپ با pagination
     try:
         instId = f"{symbol}-USDT-SWAP"
-        url = f"https://www.okx.com/api/v5/market/history-candles?instId={instId}&bar=1m&after={now_ms}&limit=100"
-        r = requests.get(url, timeout=6).json()
-        if r.get("code") == "0" and r.get("data"):
-            kl = [k for k in r["data"] if int(k[0]) >= start_ms]
-            if kl:
-                return max(float(k[2]) for k in kl), min(float(k[3]) for k in kl)
-        errors.append(f"OKX:{r.get('code')}:{str(r.get('msg'))[:40]}")
+        all_h, all_l = [], []
+        after = now_ms
+        for _ in range(5):  # تا ۵ صفحه = ۵۰۰ کندل ۱ دقیقه‌ای ≈ ۸ ساعت
+            url = f"https://www.okx.com/api/v5/market/candles?instId={instId}&bar=1m&after={after}&limit=100"
+            r = requests.get(url, headers=UA, timeout=8).json()
+            if r.get("code") != "0" or not r.get("data"):
+                break
+            kl = r["data"]
+            stopped = False
+            for k in kl:
+                ts = int(k[0])
+                if ts < start_ms:
+                    stopped = True
+                    break
+                all_h.append(float(k[2])); all_l.append(float(k[3]))
+            if stopped:
+                break
+            after = int(kl[-1][0]) - 1
+            if after < start_ms:
+                break
+        if all_h:
+            resolve_error(state, "hist_api")
+            return max(all_h), min(all_l)
+        errors.append("OKX:empty")
     except Exception as e:
-        errors.append(f"OKX:{str(e)[:60]}")
+        errors.append(f"OKX:{str(e)[:50]}")
     
-    # 2) Bybit
+    # 2) KuCoin Futures (نه spot)
     try:
-        url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={start_ms}&limit=1000"
-        r = requests.get(url, timeout=6).json()
-        if r.get("retCode") == 0 and r.get("result", {}).get("list"):
-            kl = r["result"]["list"]
-            return max(float(k[2]) for k in kl), min(float(k[3]) for k in kl)
-        errors.append(f"Bybit:{r.get('retCode')}:{str(r.get('retMsg'))[:40]}")
-    except Exception as e:
-        errors.append(f"Bybit:{str(e)[:60]}")
-    
-    # 3) KuCoin
-    try:
-        url = f"https://api.kucoin.com/api/v1/market/candles?type=1min&symbol={symbol}-USDT&startAt={int(start_ts)}"
-        r = requests.get(url, timeout=6).json()
+        sym = f"{symbol}USDTM"
+        url = f"https://api-futures.kucoin.com/api/v1/kline/query?symbol={sym}&granularity=1&from={start_s}&to={now_s}"
+        r = requests.get(url, headers=UA, timeout=8).json()
         if r.get("code") == "200000" and r.get("data"):
             kl = r["data"]
-            return max(float(k[3]) for k in kl), min(float(k[4]) for k in kl)
-        errors.append(f"KuCoin:{r.get('code')}")
+            h = [float(k[2]) for k in kl if int(k[0]) >= start_ms]
+            l = [float(k[3]) for k in kl if int(k[0]) >= start_ms]
+            if h and l:
+                resolve_error(state, "hist_api")
+                return max(h), min(l)
+        errors.append("KuCoin:empty")
     except Exception as e:
-        errors.append(f"KuCoin:{str(e)[:60]}")
+        errors.append(f"KuCoin:{str(e)[:50]}")
     
-    # 4) Binance
+    # 3) Gate.io Futures
     try:
-        url = f"https://api.binance.com/api/v3/klines?symbol={symbol}USDT&interval=1m&startTime={start_ms}&limit=1000"
-        r = requests.get(url, timeout=6).json()
+        url = f"https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract={symbol}_USDT&interval=1m&from={start_s}&to={now_s}"
+        r = requests.get(url, headers=UA, timeout=8).json()
         if isinstance(r, list) and r:
-            return max(float(k[2]) for k in r), min(float(k[3]) for k in r)
-        errors.append(f"Binance:{str(r)[:60]}")
+            h = [float(k["h"]) for k in r]
+            l = [float(k["l"]) for k in r]
+            resolve_error(state, "hist_api")
+            return max(h), min(l)
+        errors.append("Gate:empty")
     except Exception as e:
-        errors.append(f"Binance:{str(e)[:60]}")
+        errors.append(f"Gate:{str(e)[:50]}")
     
-    report_error(state, "hist_api", "خطای دریافت کندل تاریخی", " | ".join(errors)[:200], "🟡")
+    # 4) Bybit (با User-Agent)
+    try:
+        url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={start_ms}&end={now_ms}&limit=1000"
+        r = requests.get(url, headers=UA, timeout=8)
+        if r.status_code == 200 and "application/json" in r.headers.get("Content-Type", ""):
+            data = r.json()
+            if data.get("retCode") == 0 and data.get("result", {}).get("list"):
+                kl = data["result"]["list"]
+                h = [float(k[2]) for k in kl]
+                l = [float(k[3]) for k in kl]
+                resolve_error(state, "hist_api")
+                return max(h), min(l)
+        errors.append(f"Bybit:st{r.status_code}")
+    except Exception as e:
+        errors.append(f"Bybit:{str(e)[:50]}")
+    
+    # 5) Bitget Futures
+    try:
+        url = f"https://api.bitget.com/api/v2/mix/market/candles?symbol={symbol}USDT&productType=usdt-futures&granularity=1m&startTime={start_ms}&endTime={now_ms}&limit=100"
+        r = requests.get(url, headers=UA, timeout=8).json()
+        if r.get("code") == "00000" and r.get("data"):
+            kl = r["data"]
+            h = [float(k[2]) for k in kl]
+            l = [float(k[3]) for k in kl]
+            resolve_error(state, "hist_api")
+            return max(h), min(l)
+        errors.append(f"Bitget:{r.get('code')}")
+    except Exception as e:
+        errors.append(f"Bitget:{str(e)[:50]}")
+    
+    report_error(state, "hist_api", "خطای دریافت کندل تاریخی", " | ".join(errors)[:250], "🟡")
     return None, None
 
 def history_hit(state, pos_id, tp_val, is_long, symbol, created, price):
     """آیا TP قبلاً (الان یا در گذشته) لمس شده؟
-    خروجی: 'now' | 'local' | 'history' | None"""
+    خروجی: 'now' | 'local' | 'okx' | 'kucoin' | 'gate' | 'bybit' | 'bitget' | None"""
     if (is_long and price >= tp_val) or (not is_long and price <= tp_val):
         return "now"
-    # اول از سقف/کف محلی که خود ربات ثبت کرده
     ex = state.get("price_ext", {}).get(pos_id)
     if ex:
         if (is_long and ex.get("hi", price) >= tp_val) or (not is_long and ex.get("lo", price) <= tp_val):
             return "local"
-    # بعد از API های خارجی
     h, l = get_recent_high_low(state, symbol, created)
     if h and l:
         if (is_long and h >= tp_val) or (not is_long and l <= tp_val):
@@ -940,7 +985,6 @@ def manage_positions(state):
         cur_tp = float(pos.get("takeProfit") or 0)
         is_long = (side == "LONG")
         
-        # 👇 ثبت سقف/کف محلی (قابل اتکا برای تشخیص لمس TP حتی در خواب ربات)
         if price > 0:
             ext = state.setdefault("price_ext", {})
             ex = ext.get(pos_id)
@@ -966,9 +1010,6 @@ def manage_positions(state):
 
         user_secured_profit = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
 
-        # =====================================================================
-        # 👇 ریسک‌فری پوزیشن‌های AUTO: با رسیدن به TP2 (تشخیص now / local / history)
-        # =====================================================================
         rf = state.setdefault("rf_done", {})
         if entry > 0 and price > 0 and pos_id not in rf and pos_id in state["targets"]:
             t = state["targets"][pos_id]
@@ -993,7 +1034,6 @@ def manage_positions(state):
                                 pos["stopLoss"] = str(be_price)
                                 t["current_stage"] = 1
                                 notify(f"🛡️ ریسک‌فری {key_base}: به TP2 رسید، استاپ روی نقطه ورود ({fmt_num(be_price)}) قفل شد.")
-        # =====================================================================
 
         if pos_id in state["targets"]:
             t = state["targets"][pos_id]
@@ -1266,7 +1306,6 @@ def manage_positions(state):
 
         manual_unmanaged.append(key_base)
 
-    # 👇 پاکسازی داده‌های سقف/کف پوزیشن‌های بسته شده
     ext = state.setdefault("price_ext", {})
     for k in list(ext.keys()):
         if k not in open_keys:
