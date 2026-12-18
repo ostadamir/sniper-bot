@@ -58,34 +58,11 @@
     "sig_dashboard_id": 1195,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "SOL_SHORT_55.52_5_81": {
-            "symbol": "SOL",
-            "side": "SHORT",
-            "entry": 55.52,
-            "margin": 5.0,
-            "leverage": 81.0,
-            "tp1": 54.71,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797606081.3764877
-        },
-        "DOGE_SHORT_0.04609_5_49": {
-            "symbol": "DOGE",
-            "side": "SHORT",
-            "entry": 0.04609,
-            "margin": 5.0,
-            "leverage": 49.0,
-            "tp1": 0.0455,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797606081.731351
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2797738528": {
-            "lo": 5.935,
+            "lo": 5.934,
             "hi": 5.935
         }
     },
