@@ -36,27 +36,7 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1195,
-    "manual5_positions": {
-        "SOL_SHORT": {
-            "symbol": "SOL",
-            "side": "SHORT",
-            "entry": 55.2,
-            "margin": 5.0,
-            "leverage": 81.0,
-            "sl": 55.81,
-            "tps": [
-                55.03,
-                54.71,
-                54.39,
-                54.07,
-                53.75
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797587268.888632
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
