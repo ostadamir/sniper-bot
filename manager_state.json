@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "AVAX_LONG": [
-            {
-                "symbol": "AVAX",
-                "side": "LONG",
-                "entry": 5.931,
-                "sl": 5.8621725,
-                "tp1": 5.98,
-                "tp2": 6.029,
-                "tp3": 6.079,
-                "tp4": 6.128,
-                "tp5": 6.178,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797607010.9874976
-            }
-        ],
         "BNB_LONG": [
             {
                 "symbol": "BNB",
