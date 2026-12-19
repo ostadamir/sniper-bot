@@ -66,20 +66,16 @@
             "margin": 10.0,
             "leverage": 75.0,
             "tp1": 96.64,
-            "stage": 0,
+            "stage": 1,
             "missing": 0,
             "created": 1797676423.1926491
         }
     },
     "rf1_dashboard_id": 1197,
     "price_ext": {
-        "2800314869": {
-            "lo": 96.29,
-            "hi": 96.55
-        },
         "2800316570": {
             "lo": 96.29,
-            "hi": 96.55
+            "hi": 96.65
         }
     },
     "custom_dashboard_id": 1194,
