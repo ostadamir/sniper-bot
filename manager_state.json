@@ -40,14 +40,7 @@
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
-    "price_ext": {
-        "2800470226": {
-            "lo": 2.36,
-            "hi": 2.426
-        }
-    },
+    "price_ext": {},
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {
-        "2800470226": 1797681603.4727874
-    }
+    "hist_check_ts": {}
 }
