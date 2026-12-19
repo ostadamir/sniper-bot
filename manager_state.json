@@ -67,19 +67,12 @@
             "leverage": 75.0,
             "tp1": 96.64,
             "stage": 1,
-            "missing": 0,
+            "missing": 1,
             "created": 1797676423.1926491
         }
     },
     "rf1_dashboard_id": 1197,
-    "price_ext": {
-        "2800316570": {
-            "lo": 96.29,
-            "hi": 96.87
-        }
-    },
+    "price_ext": {},
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {
-        "2800316570": 1797678072.7872746
-    }
+    "hist_check_ts": {}
 }
