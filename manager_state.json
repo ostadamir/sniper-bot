@@ -76,27 +76,7 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1234,
-    "manual5_positions": {
-        "AVAX_LONG_5.94_5_65": {
-            "symbol": "AVAX",
-            "side": "LONG",
-            "entry": 5.94,
-            "margin": 5.0,
-            "leverage": 65.0,
-            "sl": 5.862,
-            "tps": [
-                5.98,
-                6.029,
-                6.079,
-                6.128,
-                6.178
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797607368.3476474
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
