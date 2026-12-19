@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "SOL_SHORT": [
-            {
-                "symbol": "SOL",
-                "side": "SHORT",
-                "entry": 55.35,
-                "sl": 55.818375,
-                "tp1": 55.03,
-                "tp2": 54.71,
-                "tp3": 54.39,
-                "tp4": 54.07,
-                "tp5": 53.75,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797586915.6455479
-            }
-        ],
         "AVAX_LONG": [
             {
                 "symbol": "AVAX",
@@ -104,6 +84,6 @@
     },
     "custom_dashboard_id": 1194,
     "hist_check_ts": {
-        "2800163778": 1797673259.9537141
+        "2800163778": 1797673359.2796366
     }
 }
