@@ -93,7 +93,7 @@
             ],
             "stage": 1,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1797607368.3476474
         }
     },
@@ -101,17 +101,11 @@
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
-        "2797738528": {
-            "lo": 5.928,
-            "hi": 6.155
-        },
         "2798138364": {
             "lo": 442.21,
-            "hi": 453.03
+            "hi": 453.29
         }
     },
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {
-        "2797738528": 1797612412.5592828
-    }
+    "hist_check_ts": {}
 }
