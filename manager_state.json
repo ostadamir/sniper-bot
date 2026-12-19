@@ -58,19 +58,7 @@
     "sig_dashboard_id": 1234,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "DASH_LONG_29.41_15_50": {
-            "symbol": "DASH",
-            "side": "LONG",
-            "entry": 29.41,
-            "margin": 15.0,
-            "leverage": 50.0,
-            "tp1": 29.59,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797671987.5690799
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {},
     "custom_dashboard_id": 1194,
