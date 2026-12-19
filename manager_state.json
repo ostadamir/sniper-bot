@@ -44,7 +44,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535593,
+    "offset": 209535594,
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1198,
@@ -59,16 +59,16 @@
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
     "rf1_positions": {
-        "AAVE_LONG_96.36_10_75": {
-            "symbol": "AAVE",
-            "side": "LONG",
-            "entry": 96.36,
-            "margin": 10.0,
-            "leverage": 75.0,
-            "tp1": 96.64,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797676423.1926491
+        "NEAR_SHORT_2.425_3_51": {
+            "symbol": "NEAR",
+            "side": "SHORT",
+            "entry": 2.425,
+            "margin": 3.0,
+            "leverage": 51.0,
+            "tp1": 2.402,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797680631.263552
         }
     },
     "rf1_dashboard_id": 1197,
@@ -83,5 +83,7 @@
         }
     },
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {}
+    "hist_check_ts": {
+        "2800470226": 1797680632.675245
+    }
 }
