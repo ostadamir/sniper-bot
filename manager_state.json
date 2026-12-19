@@ -95,25 +95,6 @@
             "rf1": false,
             "missing": 0,
             "created": 1797607368.3476474
-        },
-        "BNB_LONG_444.77_6_75": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 444.77,
-            "margin": 6.0,
-            "leverage": 75.0,
-            "sl": 441.0,
-            "tps": [
-                445.44,
-                448.16,
-                450.88,
-                453.6,
-                456.32
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797619018.3820143
         }
     },
     "manual5_dashboard_id": 1196,
