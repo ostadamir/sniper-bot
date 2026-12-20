@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535594,
+    "offset": 209535595,
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1198,
@@ -17,7 +17,19 @@
     "sig_dashboard_id": 1250,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "ADA_LONG_0.132_7_75": {
+            "symbol": "ADA",
+            "side": "LONG",
+            "entry": 0.132,
+            "margin": 7.0,
+            "leverage": 75.0,
+            "tp1": 0.133,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797764803.8188446
+        }
+    },
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2803408872": {
@@ -30,5 +42,7 @@
         }
     },
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {}
+    "hist_check_ts": {
+        "2803408872": 1797764804.608224
+    }
 }
