@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535598,
+    "offset": 209535600,
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1198,
@@ -15,17 +15,56 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1250,
-    "manual5_positions": {},
+    "manual5_positions": {
+        "BTC_SHORT_46526.9_10_12": {
+            "symbol": "BTC",
+            "side": "SHORT",
+            "entry": 46526.9,
+            "margin": 10.0,
+            "leverage": 12.0,
+            "sl": 48865.0,
+            "tps": [
+                47652.1,
+                47048.5,
+                46444.9,
+                45841.3,
+                45237.7
+            ],
+            "stage": 1,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797776036.5609472
+        },
+        "BTC_SHORT_46477.8_14_12": {
+            "symbol": "BTC",
+            "side": "SHORT",
+            "entry": 46477.8,
+            "margin": 14.0,
+            "leverage": 12.0,
+            "sl": 48865.0,
+            "tps": [
+                47652.1,
+                47048.5,
+                46444.9,
+                45841.3,
+                45237.7
+            ],
+            "stage": 1,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797776036.9808018
+        }
+    },
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2803815581": {
-            "lo": 46494.4,
+            "lo": 46493.8,
             "hi": 46494.4
         },
         "2803813212": {
-            "lo": 46494.4,
+            "lo": 46493.8,
             "hi": 46494.4
         }
     },
