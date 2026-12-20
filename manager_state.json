@@ -26,7 +26,7 @@
             "leverage": 75.0,
             "tp1": 0.133,
             "stage": 1,
-            "missing": 0,
+            "missing": 1,
             "created": 1797764803.8188446
         },
         "INJ_SHORT_5.057_7_75": {
@@ -37,19 +37,12 @@
             "leverage": 75.0,
             "tp1": 5.014,
             "stage": 0,
-            "missing": 1,
+            "missing": 2,
             "created": 1797768727.174261
         }
     },
     "rf1_dashboard_id": 1197,
-    "price_ext": {
-        "2803408872": {
-            "lo": 0.1318,
-            "hi": 0.1332
-        }
-    },
+    "price_ext": {},
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {
-        "2803408872": 1797772066.3862882
-    }
+    "hist_check_ts": {}
 }
