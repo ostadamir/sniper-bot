@@ -17,21 +17,18 @@
     "sig_dashboard_id": 1250,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "GRAM_LONG_0.772_12_19": {
-            "symbol": "GRAM",
-            "side": "LONG",
-            "entry": 0.772,
-            "margin": 12.0,
-            "leverage": 19.0,
-            "tp1": 0.791,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797775066.5260613
+    "rf1_positions": {},
+    "rf1_dashboard_id": 1197,
+    "price_ext": {
+        "2803815581": {
+            "lo": 46494.4,
+            "hi": 46494.4
+        },
+        "2803813212": {
+            "lo": 46494.4,
+            "hi": 46494.4
         }
     },
-    "rf1_dashboard_id": 1197,
-    "price_ext": {},
     "custom_dashboard_id": 1194,
     "hist_check_ts": {}
 }
