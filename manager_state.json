@@ -73,7 +73,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1797851630.452616
         },
         "BNB_LONG_441.26_22.5_45": {
@@ -92,26 +92,14 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1797851630.8510153
         }
     },
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
-    "price_ext": {
-        "2806613497": {
-            "lo": 438.38,
-            "hi": 442.32
-        },
-        "2806615858": {
-            "lo": 438.38,
-            "hi": 442.32
-        }
-    },
+    "price_ext": {},
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {
-        "2806615858": 1797860322.934287,
-        "2806613497": 1797860323.3823416
-    }
+    "hist_check_ts": {}
 }
