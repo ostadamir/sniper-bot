@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "XRP_LONG": [
-            {
-                "symbol": "XRP",
-                "side": "LONG",
-                "entry": 0.7788,
-                "sl": 0.772353,
-                "tp1": 0.7832,
-                "tp2": 0.7877,
-                "tp3": 0.7921,
-                "tp4": 0.7966,
-                "tp5": 0.8010999999999999,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797779863.440192
-            }
-        ],
         "BNB_LONG": [
             {
                 "symbol": "BNB",
