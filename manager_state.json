@@ -38,19 +38,7 @@
     "sig_dashboard_id": 1250,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "XRP_SHORT_0.7689_8_75": {
-            "symbol": "XRP",
-            "side": "SHORT",
-            "entry": 0.7689,
-            "margin": 8.0,
-            "leverage": 75.0,
-            "tp1": 0.7665,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797837299.9990017
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {},
     "custom_dashboard_id": 1194,
