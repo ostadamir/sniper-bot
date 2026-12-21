@@ -56,46 +56,7 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1250,
-    "manual5_positions": {
-        "BNB_LONG_441.12_25_49": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 441.12,
-            "margin": 25.0,
-            "leverage": 49.0,
-            "sl": 438.0,
-            "tps": [
-                442.73,
-                444.33,
-                445.93,
-                447.53,
-                449.13
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797851630.452616
-        },
-        "BNB_LONG_441.26_22.5_45": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 441.26,
-            "margin": 22.5,
-            "leverage": 45.0,
-            "sl": 438.437175,
-            "tps": [
-                442.73,
-                444.33,
-                445.93,
-                447.53,
-                449.13
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797851630.8510153
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
