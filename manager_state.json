@@ -49,17 +49,6 @@
             "stage": 1,
             "missing": 0,
             "created": 1797837299.9990017
-        },
-        "INJ_SHORT_5.046_12_31": {
-            "symbol": "INJ",
-            "side": "SHORT",
-            "entry": 5.046,
-            "margin": 12.0,
-            "leverage": 31.0,
-            "tp1": 5.0,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797841554.5751088
         }
     },
     "rf1_dashboard_id": 1197,
