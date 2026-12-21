@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535602,
+    "offset": 209535603,
     "dashboard_id": 1192,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1283,
@@ -49,12 +49,23 @@
             "stage": 1,
             "missing": 0,
             "created": 1797837299.9990017
+        },
+        "INJ_SHORT_5.046_12_31": {
+            "symbol": "INJ",
+            "side": "SHORT",
+            "entry": 5.046,
+            "margin": 12.0,
+            "leverage": 31.0,
+            "tp1": 5.0,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797841554.5751088
         }
     },
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2806084119": {
-            "lo": 0.7643,
+            "lo": 0.7638,
             "hi": 0.771
         },
         "2806237134": {
@@ -68,6 +79,7 @@
     },
     "custom_dashboard_id": 1194,
     "hist_check_ts": {
-        "2806084119": 1797840834.5918975
+        "2806084119": 1797840834.5918975,
+        "2806238566": 1797841555.9722087
     }
 }
