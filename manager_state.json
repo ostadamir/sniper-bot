@@ -58,19 +58,7 @@
         }
     },
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "LINK_SHORT_7.599_10_60": {
-            "symbol": "LINK",
-            "side": "SHORT",
-            "entry": 7.599,
-            "margin": 10.0,
-            "leverage": 60.0,
-            "tp1": 7.579,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797945282.7711856
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2809264899": {
