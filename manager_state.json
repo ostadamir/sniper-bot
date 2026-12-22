@@ -77,31 +77,19 @@
         }
     },
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "LINK_SHORT_7.614_14_60": {
-            "symbol": "LINK",
-            "side": "SHORT",
-            "entry": 7.614,
-            "margin": 14.0,
-            "leverage": 60.0,
-            "tp1": 7.579,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797944466.8106782
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2809264899": {
-            "lo": 3577.47,
+            "lo": 3576.93,
             "hi": 3610.13
         },
         "2809840058": {
-            "lo": 0.0473,
+            "lo": 0.04726,
             "hi": 0.04804
         },
         "2809844784": {
-            "lo": 0.0473,
+            "lo": 0.04726,
             "hi": 0.04802
         },
         "2810039216": {
