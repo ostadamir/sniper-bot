@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535607,
+    "offset": 209535609,
     "dashboard_id": 1307,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1283,
@@ -36,7 +36,46 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1250,
-    "manual5_positions": {},
+    "manual5_positions": {
+        "DOGE_SHORT_0.04801_18_30": {
+            "symbol": "DOGE",
+            "side": "SHORT",
+            "entry": 0.04801,
+            "margin": 18.0,
+            "leverage": 30.0,
+            "sl": 0.0484,
+            "tps": [
+                0.04784,
+                0.04762,
+                0.0474,
+                0.04718,
+                0.04697
+            ],
+            "stage": 0,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797937867.1103117
+        },
+        "DOGE_SHORT_0.04804_25.45_45": {
+            "symbol": "DOGE",
+            "side": "SHORT",
+            "entry": 0.04804,
+            "margin": 25.45,
+            "leverage": 45.0,
+            "sl": 0.04840015,
+            "tps": [
+                0.04784,
+                0.04762,
+                0.0474,
+                0.04718,
+                0.04697
+            ],
+            "stage": 0,
+            "rf1": false,
+            "missing": 0,
+            "created": 1797937867.6334403
+        }
+    },
     "manual5_dashboard_id": 1196,
     "rf1_positions": {
         "SOL_LONG_57.09_30_40": {
@@ -62,16 +101,18 @@
             "hi": 57.89
         },
         "2809840058": {
-            "lo": 0.04799,
+            "lo": 0.04798,
             "hi": 0.04804
         },
         "2809844784": {
-            "lo": 0.04799,
+            "lo": 0.04798,
             "hi": 0.04799
         }
     },
     "custom_dashboard_id": 1194,
     "hist_check_ts": {
-        "2809468775": 1797928594.742427
+        "2809468775": 1797928594.742427,
+        "2809844784": 1797937869.1877089,
+        "2809840058": 1797937869.32729
     }
 }
