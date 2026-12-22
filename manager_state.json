@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "BNB_LONG": [
-            {
-                "symbol": "BNB",
-                "side": "LONG",
-                "entry": 441.13,
-                "sl": 438.437175,
-                "tp1": 442.73,
-                "tp2": 444.33,
-                "tp3": 445.93,
-                "tp4": 447.53,
-                "tp5": 449.12999999999994,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797851463.6401367
-            }
-        ],
         "DOGE_SHORT": [
             {
                 "symbol": "DOGE",
