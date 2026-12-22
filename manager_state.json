@@ -39,17 +39,6 @@
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
     "rf1_positions": {
-        "SOL_LONG_57.12_5.6_65": {
-            "symbol": "SOL",
-            "side": "LONG",
-            "entry": 57.12,
-            "margin": 5.6,
-            "leverage": 65.0,
-            "tp1": 57.41,
-            "stage": 0,
-            "missing": 2,
-            "created": 1797928298.7917342
-        },
         "SOL_LONG_57.09_30_40": {
             "symbol": "SOL",
             "side": "LONG",
