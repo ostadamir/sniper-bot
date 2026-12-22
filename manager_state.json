@@ -37,25 +37,6 @@
     "sig_positions": {},
     "sig_dashboard_id": 1250,
     "manual5_positions": {
-        "DOGE_SHORT_0.04801_18_30": {
-            "symbol": "DOGE",
-            "side": "SHORT",
-            "entry": 0.04801,
-            "margin": 18.0,
-            "leverage": 30.0,
-            "sl": 0.0484,
-            "tps": [
-                0.04784,
-                0.04762,
-                0.0474,
-                0.04718,
-                0.04697
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797937867.1103117
-        },
         "DOGE_SHORT_0.04804_25.45_45": {
             "symbol": "DOGE",
             "side": "SHORT",
