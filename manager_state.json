@@ -77,19 +77,7 @@
         }
     },
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "SOL_LONG_57.09_30_40": {
-            "symbol": "SOL",
-            "side": "LONG",
-            "entry": 57.09,
-            "margin": 30.0,
-            "leverage": 40.0,
-            "tp1": 57.41,
-            "stage": 1,
-            "missing": 2,
-            "created": 1797928492.7209237
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2809264899": {
