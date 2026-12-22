@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535605,
+    "offset": 209535606,
     "dashboard_id": 1307,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1283,
@@ -38,7 +38,19 @@
     "sig_dashboard_id": 1250,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "SOL_LONG_57.12_5.6_65": {
+            "symbol": "SOL",
+            "side": "LONG",
+            "entry": 57.12,
+            "margin": 5.6,
+            "leverage": 65.0,
+            "tp1": 57.41,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797928298.7917342
+        }
+    },
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2809264899": {
@@ -55,5 +67,7 @@
         }
     },
     "custom_dashboard_id": 1194,
-    "hist_check_ts": {}
+    "hist_check_ts": {
+        "2809471331": 1797928299.8159297
+    }
 }
