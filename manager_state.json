@@ -36,27 +36,7 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1250,
-    "manual5_positions": {
-        "DOGE_SHORT_0.04804_25.45_45": {
-            "symbol": "DOGE",
-            "side": "SHORT",
-            "entry": 0.04804,
-            "margin": 25.45,
-            "leverage": 45.0,
-            "sl": 0.04840015,
-            "tps": [
-                0.04784,
-                0.04762,
-                0.0474,
-                0.04718,
-                0.04697
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1797937867.6334403
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1196,
     "rf1_positions": {},
     "rf1_dashboard_id": 1197,
