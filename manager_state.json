@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535606,
+    "offset": 209535607,
     "dashboard_id": 1307,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1283,
@@ -49,6 +49,17 @@
             "stage": 0,
             "missing": 0,
             "created": 1797928298.7917342
+        },
+        "SOL_LONG_57.09_30_40": {
+            "symbol": "SOL",
+            "side": "LONG",
+            "entry": 57.09,
+            "margin": 30.0,
+            "leverage": 40.0,
+            "tp1": 57.41,
+            "stage": 0,
+            "missing": 0,
+            "created": 1797928492.7209237
         }
     },
     "rf1_dashboard_id": 1197,
@@ -59,15 +70,16 @@
         },
         "2809468775": {
             "lo": 57.08,
-            "hi": 57.28
+            "hi": 57.29
         },
         "2809471331": {
             "lo": 57.12,
-            "hi": 57.28
+            "hi": 57.29
         }
     },
     "custom_dashboard_id": 1194,
     "hist_check_ts": {
-        "2809471331": 1797928431.949545
+        "2809471331": 1797928431.949545,
+        "2809468775": 1797928494.4220572
     }
 }
