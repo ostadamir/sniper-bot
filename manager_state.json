@@ -24,7 +24,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535612,
+    "offset": 209535613,
     "dashboard_id": 1307,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1283,
@@ -77,11 +77,23 @@
         }
     },
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "LINK_SHORT_7.614_14_60": {
+            "symbol": "LINK",
+            "side": "SHORT",
+            "entry": 7.614,
+            "margin": 14.0,
+            "leverage": 60.0,
+            "tp1": 7.579,
+            "stage": 0,
+            "missing": 1,
+            "created": 1797944466.8106782
+        }
+    },
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2809264899": {
-            "lo": 3580.15,
+            "lo": 3579.62,
             "hi": 3610.13
         },
         "2809840058": {
