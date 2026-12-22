@@ -47,7 +47,7 @@
             "leverage": 65.0,
             "tp1": 57.41,
             "stage": 0,
-            "missing": 1,
+            "missing": 2,
             "created": 1797928298.7917342
         },
         "SOL_LONG_57.09_30_40": {
@@ -57,7 +57,7 @@
             "margin": 30.0,
             "leverage": 40.0,
             "tp1": 57.41,
-            "stage": 0,
+            "stage": 1,
             "missing": 0,
             "created": 1797928492.7209237
         }
@@ -70,7 +70,7 @@
         },
         "2809468775": {
             "lo": 57.08,
-            "hi": 57.4
+            "hi": 57.42
         }
     },
     "custom_dashboard_id": 1194,
