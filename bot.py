@@ -12,7 +12,7 @@ TRUETRADE_URL = "https://apiv2.thetruetrade.io"
 STATE_FILE = "manager_state.json"
 QUEUE_FILE = "pending_signals.txt"
 
-# ===== تنظیمات مدیریت سرمایه =====
+# ===== تنظیمات =====
 PORTFOLIO_TP_PERCENT_1 = 10.0  
 PORTFOLIO_TP_PERCENT_2 = 11.2   
 PORTFOLIO_TP_PERCENT_3 = 14.8   
@@ -26,7 +26,6 @@ AUTO_LEVERAGE = 30
 MAX_ENTRY_DEV = 0.01
 MIN_TP_DIST = 0.003      
 MIN_SL_DIST = 0.001      
-
 MAX_DAILY_LOSS_PERCENT = 70.0
 
 PENDING_TTL_SEC = 24 * 3600
@@ -57,10 +56,11 @@ def send_telegram(text):
     try:
         res = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=15)
         if res.status_code == 200: return res.json().get("result", {}).get("message_id")
-        if res.status_code == 400: 
+        if res.status_code == 400:
             r2 = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": strip_tags(text)[:4000]}, timeout=15)
             if r2.status_code == 200: return r2.json().get("result", {}).get("message_id")
-    except Exception as e: print("TG Error:", repr(e), flush=True)
+    except Exception as e:
+        print("TG Error:", repr(e), flush=True)
     return None
 
 def edit_telegram(message_id, text):
@@ -77,8 +77,9 @@ def edit_telegram(message_id, text):
                 if r2.status_code == 200: return True
                 if "message to edit not found" in r2.text: return False
             time.sleep(2)
-        except Exception: time.sleep(2)
-    return True  # اگر خطای موقت بود، پیام تکراری نفرست
+        except Exception:
+            time.sleep(2)
+    return True  # خطای موقت: پیام تکراری نساز
 
 def notify(msg):
     print("NOTIFY:", strip_tags(msg)[:300].replace("\n", " | "), flush=True)
@@ -106,10 +107,10 @@ def get_position_open_ts(pos, fallback):
             if ts: return ts
     return fallback
 
-# ================= Check Engine =================
+# ===== Check Engine =====
 def report_error(state, err_id, title, details, level="🔴"):
     state.setdefault("active_errors", {})[err_id] = {
-        "title": title, "details": details, "level": level, 
+        "title": title, "details": details, "level": level,
         "time": datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M'),
         "ts": time.time()
     }
@@ -142,7 +143,7 @@ def render_check_engine(state):
     else:
         state["check_engine_id"] = send_telegram(text)
 
-# ================= TrueTrade API =================
+# ===== TrueTrade API =====
 def exchange_error_text(res):
     if isinstance(res, dict):
         errs = res.get("errors")
@@ -205,7 +206,8 @@ def get_recent_high_low(state, symbol, start_ts):
     start_s = int(start_ts)
     errors = []
     UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-    
+
+    # OKX: SWAP و SPOT
     for instId in [f"{symbol}-USDT-SWAP", f"{symbol}-USDT"]:
         try:
             all_h, all_l = [], []
@@ -228,7 +230,8 @@ def get_recent_high_low(state, symbol, start_ts):
                 return max(all_h), min(all_l)
         except: pass
     errors.append("OKX")
-    
+
+    # KuCoin Futures
     try:
         sym = f"{symbol}USDTM"
         url = f"https://api-futures.kucoin.com/api/v1/kline/query?symbol={sym}&granularity=1&from={start_s}&to={now_s}"
@@ -242,7 +245,8 @@ def get_recent_high_low(state, symbol, start_ts):
                 return max(h), min(l)
     except: pass
     errors.append("KuCoin")
-    
+
+    # Gate.io Futures
     try:
         url = f"https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract={symbol}_USDT&interval=1m&from={start_s}&to={now_s}"
         r = requests.get(url, headers=UA, timeout=8).json()
@@ -251,7 +255,8 @@ def get_recent_high_low(state, symbol, start_ts):
             return max(float(k["h"]) for k in r), min(float(k["l"]) for k in r)
     except: pass
     errors.append("Gate")
-    
+
+    # Bybit
     try:
         url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={start_ms}&end={now_ms}&limit=1000"
         r = requests.get(url, headers=UA, timeout=8)
@@ -263,7 +268,8 @@ def get_recent_high_low(state, symbol, start_ts):
                 return max(float(k[2]) for k in kl), min(float(k[3]) for k in kl)
     except: pass
     errors.append("Bybit")
-    
+
+    # Bitget
     try:
         url = f"https://api.bitget.com/api/v2/mix/market/candles?symbol={symbol}USDT&productType=usdt-futures&granularity=1m&startTime={start_ms}&endTime={now_ms}&limit=100"
         r = requests.get(url, headers=UA, timeout=8).json()
@@ -273,7 +279,7 @@ def get_recent_high_low(state, symbol, start_ts):
             return max(float(k[2]) for k in kl), min(float(k[3]) for k in kl)
     except: pass
     errors.append("Bitget")
-    
+
     report_error(state, "hist_api", "خطای دریافت کندل تاریخی", " | ".join(errors), "🟡")
     return None, None
 
@@ -344,33 +350,52 @@ def get_futures_balance(state):
 
 def get_market_price(state, symbol):
     s = symbol.upper()
-    for url, pick in [
-        (f"https://api.kucoin.com/api/v1/market/orderbook/level1?symbol={s}-USDT", lambda j: j["data"]["price"]),
-        (f"https://www.okx.com/api/v5/market/ticker?instId={s}-USDT-SWAP", lambda j: j["data"][0]["last"]),
-        (f"https://api.bybit.com/v5/market/tickers?category=linear&symbol={s}USDT", lambda j: j["result"]["list"][0]["lastPrice"]),
-    ]:
+    sources = []
+    urls = [
+        (f"https://api.kucoin.com/api/v1/market/orderbook/level1?symbol={s}-USDT", lambda j: j["data"]["price"], "KuCoin"),
+        (f"https://www.okx.com/api/v5/market/ticker?instId={s}-USDT-SWAP", lambda j: j["data"][0]["last"], "OKX"),
+        (f"https://api.bybit.com/v5/market/tickers?category=linear&symbol={s}USDT", lambda j: j["result"]["list"][0]["lastPrice"], "Bybit"),
+        (f"https://api.gateio.ws/api/v4/futures/usdt/tickers?contract={s}_USDT", lambda j: j[0]["last"], "Gate"),
+    ]
+    for url, pick, name in urls:
         try:
-            r = requests.get(url, timeout=8)
+            r = requests.get(url, timeout=6)
             if r.status_code == 200:
                 p = float(pick(r.json()))
                 if p > 0:
-                    resolve_error(state, f"price_{symbol}")
-                    return p
+                    sources.append((name, p))
         except: pass
-    report_error(state, f"price_{symbol}", "خطا در دریافت قیمت", f"قیمت {symbol} خوانده نشد.", "🟡")
-    return None
+
+    if not sources:
+        report_error(state, f"price_{symbol}", "خطا در دریافت قیمت", f"قیمت {symbol} از هیچ صرافی خوانده نشد.", "🟡")
+        return None
+
+    prices = [p for _, p in sources]
+    med = statistics.median(prices)
+    valid = [p for p in prices if abs(p - med) / med < 0.005]
+    if not valid: valid = prices
+    final_price = statistics.median(valid)
+    resolve_error(state, f"price_{symbol}")
+    return final_price
 
 def check_against_market(side, price, e, sl, tps, leverage):
     tp_last, tp1 = tps[-1], tps[0]
     if side == "LONG":
-        if sl >= price * (1 - MIN_SL_DIST): return "استاپ باید پایین‌تر از قیمت باشد"
-        if tp_last <= price * (1 + MIN_TP_DIST): return "تارگت آخر باید بالاتر از قیمت باشد"
-        if price >= tp1: return "قیمت از TP1 رد شده (سیگنال دیر شده)"
+        if sl >= price * (1 - MIN_SL_DIST):
+            return f"استاپ ({sl}) بالاتر/نزدیک قیمت ({price}) است"
+        if tp_last <= price * (1 + MIN_TP_DIST):
+            return f"تارگت آخر ({tp_last}) پایین‌تر/نزدیک قیمت ({price}) است"
+        if price >= tp1 * (1 + 0.001):
+            return f"قیمت ({price}) از TP1 ({tp1}) رد شده"
     else:
-        if sl <= price * (1 + MIN_SL_DIST): return "استاپ باید بالاتر از قیمت باشد"
-        if tp_last >= price * (1 - MIN_TP_DIST): return "تارگت آخر باید پایین‌تر از قیمت باشد"
-        if price <= tp1: return "قیمت از TP1 رد شده (سیگنال دیر شده)"
-    if abs(price - sl) / price > 0.6 / leverage: return "استاپ برای این لوریج خیلی دور است (نزدیک لیکویید)"
+        if sl <= price * (1 + MIN_SL_DIST):
+            return f"استاپ ({sl}) پایین‌تر/نزدیک قیمت ({price}) است"
+        if tp_last >= price * (1 - MIN_TP_DIST):
+            return f"تارگت آخر ({tp_last}) بالاتر/نزدیک قیمت ({price}) است"
+        if price <= tp1 * (1 - 0.001):
+            return f"قیمت ({price}) از TP1 ({tp1}) رد شده"
+    if abs(price - sl) / price > 0.6 / leverage:
+        return "استاپ برای این لوریج خیلی دور است (نزدیک لیکویید)"
     return None
 
 def valid_signal(side, e, s, tps, leverage):
@@ -425,7 +450,7 @@ def open_auto_position(state, symbol, side, margin_usdt, leverage, sl, tp, is_li
     resolve_error(state, f"open_{symbol}")
     return res if res else {}
 
-# ================= State =================
+# ===== State =====
 def new_state(): return {
     "targets": {}, "pending": {}, "limit_orders": {}, "queue_retries": {}, "offset": 0,
     "dashboard_id": None, "auto_dashboard_id": None, "check_engine_id": None,
@@ -612,6 +637,9 @@ def handle_auto(state, parts, is_limit=False):
             state["pending"].setdefault(f"{symbol}_{sd}", []).append(new_sig)
             notify(f"🤖 پوزیشن {symbol}_{sd} باز شد (در انتظار اتصال).")
 
+def make_pos_key(symbol, side, entry, margin, lev):
+    return f"{symbol}_{side}_{fmt_num(entry)}_{fmt_num(margin)}_{fmt_num(lev)}"
+
 def handle_manual(state, parts):
     if len(parts) < 6: notify("❌ فرمت: /manual SYMBOL SIDE ENTRY MARGIN LEVERAGE"); return
     symbol = parts[1].upper().replace("USDT", ""); sd = parts[2].upper()
@@ -621,9 +649,6 @@ def handle_manual(state, parts):
     key = make_pos_key(symbol, sd, e, margin, lev)
     state["manual_positions"][key] = {"symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev, "missing": 0, "created": time.time()}
     notify(f"👁️ پوزیشن دستی {key} ثبت شد.")
-
-def make_pos_key(symbol, side, entry, margin, lev):
-    return f"{symbol}_{side}_{fmt_num(entry)}_{fmt_num(margin)}_{fmt_num(lev)}"
 
 def handle_rf1(state, parts):
     if len(parts) != 11: notify("❌ فرمت: /rf1 SYMBOL SIDE ENTRY MARGIN LEVERAGE TP1 TP2 TP3 TP4 TP5"); return
@@ -703,8 +728,8 @@ def match_by_key(state, dict_name, pos, symbol, side):
     if p_entry <= 0 or p_lev <= 0: return None
     for mk, mv in state.get(dict_name, {}).items():
         if mv["symbol"] == symbol and mv["side"] == side:
-            if (abs(p_entry - mv["entry"]) / mv["entry"] < 0.005 
-                and abs(p_margin - mv["margin"]) < 2.0 
+            if (abs(p_entry - mv["entry"]) / mv["entry"] < 0.005
+                and abs(p_margin - mv["margin"]) < 2.0
                 and p_lev == mv["leverage"]):
                 return mk
     return None
@@ -783,7 +808,7 @@ def check_telegram(state):
                          params={"offset": state["offset"], "limit": 1, "timeout": 0}, timeout=15)
     except Exception as e: print("TG Error:", e, flush=True)
 
-# ================= Logic & Dashboard =================
+# ===== Dashboard Logic =====
 def get_progress_bar(current, entry, target):
     if entry == target: return "░░░░░░░░░░"
     if target > entry: pct = max(0.0, min(1.0, (current - entry) / (target - entry)))
@@ -852,9 +877,9 @@ def is_pos_still_open(mv, open_positions):
             p_entry = float(p.get("entryPrice") or 0)
             p_margin = float(p.get("initialMargin") or 0)
             p_lev = float(p.get("leverage") or 0)
-            if (mv["entry"] > 0 
-                and abs(p_entry - mv["entry"]) / mv["entry"] < 0.005 
-                and abs(p_margin - mv["margin"]) < 2.0 
+            if (mv["entry"] > 0
+                and abs(p_entry - mv["entry"]) / mv["entry"] < 0.005
+                and abs(p_margin - mv["margin"]) < 2.0
                 and p_lev == mv["leverage"]):
                 return True
     return False
@@ -871,7 +896,7 @@ def manage_positions(state):
     closed_positions = [p for p in items if p.get("status") == "CLOSED"]
     open_keys = {str(p["id"]) for p in open_positions}
 
-    # 👇 چسباندن سفارش‌های لیمیت به پوزیشن‌های باز (با چک قیمت ورود و جلوگیری از دزدیدن پوزیشن دستی)
+    # اتصال سفارش‌های لیمیت به پوزیشن‌های باز
     for tag in list(state.get("limit_orders", {}).keys()):
         order = state["limit_orders"][tag]
         matched_pos = None
@@ -910,7 +935,7 @@ def manage_positions(state):
                 notify(f"⏳ زمان سفارش لیمیت {tag} تمام شد و کنسل شد.")
                 del state["limit_orders"][tag]
 
-    # 👇 چسباندن سیگنال‌های pending به پوزیشن‌های باز (فیکس اصلی!)
+    # اتصال سیگنال‌های pending به پوزیشن‌های باز
     for pos in open_positions:
         pos_id = str(pos["id"])
         if pos_id in state["targets"]: continue
@@ -919,15 +944,12 @@ def manage_positions(state):
         key_base = f"{symbol}_{side}"
         queue = state.get("pending", {}).get(key_base)
         if not queue: continue
-        # اگه این پوزیشن قبلاً با کامند دستی/کاستوم/سیگنال/... ثبت شده، دست نزن
         already = False
         for d_key in ("sig_positions", "manual5_positions", "rf1_positions", "custom_positions", "manual_positions"):
             if match_by_key(state, d_key, pos, symbol, side):
                 already = True; break
         if already: continue
         p_entry = float(pos.get("entryPrice") or 0)
-        p_margin = float(pos.get("initialMargin") or 0)
-        # انتخاب نزدیک‌ترین سیگنال pending از نظر قیمت/مارجین
         best_idx = None; best_diff = 1e9
         for i, sig in enumerate(queue):
             if sig.get("symbol") == symbol and sig.get("side") == side:
@@ -985,7 +1007,7 @@ def manage_positions(state):
         user_secured_profit = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
         rf = state.setdefault("rf_done", {})
 
-        # AUTO: ریسک‌فری روی TP2
+        # AUTO ریسک‌فری روی TP2
         if entry > 0 and price > 0 and pos_id not in rf and pos_id in state["targets"]:
             t = state["targets"][pos_id]
             if t.get("is_auto"):
