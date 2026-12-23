@@ -1,26 +1,6 @@
 {
     "targets": {},
     "pending": {
-        "DOGE_SHORT": [
-            {
-                "symbol": "DOGE",
-                "side": "SHORT",
-                "entry": 0.04806,
-                "sl": 0.04840015,
-                "tp1": 0.04784,
-                "tp2": 0.04762,
-                "tp3": 0.0474,
-                "tp4": 0.04718,
-                "tp5": 0.04697,
-                "current_stage": 0,
-                "closed": false,
-                "is_auto": true,
-                "is_isolated": false,
-                "limit_stage": 99,
-                "fail_count": 0,
-                "created": 1797937609.327949
-            }
-        ],
         "BNB_LONG": [
             {
                 "symbol": "BNB",
@@ -88,6 +68,6 @@
     },
     "custom_dashboard_id": 1194,
     "hist_check_ts": {
-        "2812848192": 1798023955.1187797
+        "2812848192": 1798024062.773993
     }
 }
