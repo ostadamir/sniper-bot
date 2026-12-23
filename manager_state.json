@@ -64,7 +64,7 @@
     },
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535617,
+    "offset": 209535618,
     "dashboard_id": 1307,
     "auto_dashboard_id": 1193,
     "check_engine_id": 1283,
@@ -86,7 +86,7 @@
             "hi": 0.7605
         },
         "2813824649": {
-            "lo": 46335.1,
+            "lo": 46329.9,
             "hi": 46378.2
         }
     },
