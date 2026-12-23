@@ -40,6 +40,26 @@
                 "fail_count": 0,
                 "created": 1798029279.7195606
             }
+        ],
+        "XRP_LONG": [
+            {
+                "symbol": "XRP",
+                "side": "LONG",
+                "entry": 0.7557,
+                "sl": 0.74921075,
+                "tp1": 0.7603,
+                "tp2": 0.7649,
+                "tp3": 0.7695,
+                "tp4": 0.7741,
+                "tp5": 0.7787000000000001,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1798036985.5768955
+            }
         ]
     },
     "limit_orders": {},
