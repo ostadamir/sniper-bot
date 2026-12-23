@@ -78,23 +78,11 @@
     "sig_dashboard_id": 1250,
     "manual5_positions": {},
     "manual5_dashboard_id": 1196,
-    "rf1_positions": {
-        "ALGO_SHORT_0.10871_10_42": {
-            "symbol": "ALGO",
-            "side": "SHORT",
-            "entry": 0.10871,
-            "margin": 10.0,
-            "leverage": 42.0,
-            "tp1": 0.1068,
-            "stage": 1,
-            "missing": 2,
-            "created": 1798015065.723794
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1197,
     "price_ext": {
         "2813696038": {
-            "lo": 0.7565,
+            "lo": 0.7563,
             "hi": 0.7605
         }
     },
