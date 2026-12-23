@@ -21,8 +21,8 @@ PORTFOLIO_TP_PERCENT_5 = 15.0
 PORTFOLIO_TP_PERCENT_DEFAULT = 10.0
 
 MAX_AUTO_POSITIONS = 2
-AUTO_MARGIN_PERCENT = 20.0
-AUTO_LEVERAGE = 35
+AUTO_MARGIN_PERCENT = 12.0
+AUTO_LEVERAGE = 30
 MAX_ENTRY_DEV = 0.01
 MIN_TP_DIST = 0.003      
 MIN_SL_DIST = 0.001      
@@ -75,9 +75,10 @@ def edit_telegram(message_id, text):
                 if "message to edit not found" in res.text: return False
                 r2 = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "message_id": message_id, "text": strip_tags(text)[:4000]}, timeout=15)
                 if r2.status_code == 200: return True
+                if "message to edit not found" in r2.text: return False
             time.sleep(2)
         except Exception: time.sleep(2)
-    return False
+    return True  # اگر خطای موقت بود، پیام تکراری نفرست
 
 def notify(msg):
     print("NOTIFY:", strip_tags(msg)[:300].replace("\n", " | "), flush=True)
@@ -186,7 +187,6 @@ def patch_tpsl(state, pos_id, sl_value, tp_value):
     return False
 
 def patch_be_safe(state, pos_id, entry, tp_value):
-    """Try SL=entry. If exchange rejects, try small tick buffers."""
     if patch_tpsl(state, pos_id, entry, tp_value):
         return entry
     for bps in BE_BUFFER_BPS:
@@ -206,7 +206,6 @@ def get_recent_high_low(state, symbol, start_ts):
     errors = []
     UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
     
-    # OKX: SWAP then SPOT
     for instId in [f"{symbol}-USDT-SWAP", f"{symbol}-USDT"]:
         try:
             all_h, all_l = [], []
@@ -230,7 +229,6 @@ def get_recent_high_low(state, symbol, start_ts):
         except: pass
     errors.append("OKX")
     
-    # KuCoin Futures
     try:
         sym = f"{symbol}USDTM"
         url = f"https://api-futures.kucoin.com/api/v1/kline/query?symbol={sym}&granularity=1&from={start_s}&to={now_s}"
@@ -245,7 +243,6 @@ def get_recent_high_low(state, symbol, start_ts):
     except: pass
     errors.append("KuCoin")
     
-    # Gate.io Futures
     try:
         url = f"https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract={symbol}_USDT&interval=1m&from={start_s}&to={now_s}"
         r = requests.get(url, headers=UA, timeout=8).json()
@@ -255,7 +252,6 @@ def get_recent_high_low(state, symbol, start_ts):
     except: pass
     errors.append("Gate")
     
-    # Bybit
     try:
         url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={start_ms}&end={now_ms}&limit=1000"
         r = requests.get(url, headers=UA, timeout=8)
@@ -268,7 +264,6 @@ def get_recent_high_low(state, symbol, start_ts):
     except: pass
     errors.append("Bybit")
     
-    # Bitget
     try:
         url = f"https://api.bitget.com/api/v2/mix/market/candles?symbol={symbol}USDT&productType=usdt-futures&granularity=1m&startTime={start_ms}&endTime={now_ms}&limit=100"
         r = requests.get(url, headers=UA, timeout=8).json()
@@ -283,14 +278,12 @@ def get_recent_high_low(state, symbol, start_ts):
     return None, None
 
 def history_hit(state, pos_id, tp_val, is_long, symbol, start_ts, price):
-    """Returns: 'now' | 'local' | 'hist' | None"""
     if (is_long and price >= tp_val) or (not is_long and price <= tp_val):
         return "now"
     ex = state.get("price_ext", {}).get(pos_id)
     if ex:
         if (is_long and ex.get("hi", price) >= tp_val) or (not is_long and ex.get("lo", price) <= tp_val):
             return "local"
-    # Rate limit
     hc = state.setdefault("hist_check_ts", {})
     last = hc.get(pos_id, 0)
     now_ts = time.time()
@@ -323,13 +316,19 @@ def extract_list(res):
             if isinstance(res.get(k), list): return res[k]
     return []
 
-def extract_id(res, keys=("id", "positionId", "orderId")):
+def extract_id(res, keys=("positionId", "position_id", "id", "orderId")):
     if not isinstance(res, dict): return None
-    for src in (res, res.get("data"), res.get("item"), res.get("position"), res.get("order")):
-        if isinstance(src, dict):
+    found = []
+    def walk(o):
+        if isinstance(o, dict):
             for k in keys:
-                if src.get(k) is not None: return str(src[k])
-    return None
+                if o.get(k) is not None: found.append(str(o[k]))
+            for v in o.values():
+                if isinstance(v, (dict, list)): walk(v)
+        elif isinstance(o, list):
+            for x in o: walk(x)
+    walk(res)
+    return found[0] if found else None
 
 def get_futures_balance(state):
     st, res = tt_request("GET", "/futures/assets")
@@ -517,7 +516,7 @@ def handle_new(state, parts, is_isolated=False):
     if not all((pts[i + 1] - pts[i]) * g > 0 for i in range(4)):
         notify("❌ ترتیب تارگت‌ها اشتباه است."); return
     if abs(e - s) / e > 0.02:
-        old_s = s; s = e - (g * e * 0.02)
+        s = e - (g * e * 0.02)
         notify(f"⚠️ استاپ سیگنال به ۲٪ محدود شد.")
     new_sig = {"symbol": symbol, "side": sd, "entry": e, "sl": s, "tp1": tps[0], "tp2": tps[1],
                "tp3": tps[2], "tp4": tps[3], "current_stage": 0, "closed": False, "is_auto": False,
@@ -588,19 +587,24 @@ def handle_auto(state, parts, is_limit=False):
             notify(f"⚠️ سقف لیمیت‌ها پر است."); return
     res = open_auto_position(state, symbol, sd, margin_to_use, AUTO_LEVERAGE, s, tps[4], is_limit=is_limit, entry=e)
     if res is None: return
+    now_created = time.time()
     if is_limit:
-        order_id = extract_id(res, keys=("id", "orderId", "positionId"))
+        order_id = extract_id(res, keys=("orderId", "id", "positionId"))
         if order_id:
             state["limit_orders"][tag] = {"order_id": order_id, "symbol": symbol, "side": sd, "entry": e,
-                                          "sl": s, "tp1": tps[0], "tp2": tps[1], "tp3": tps[2], "tp4": tps[3], "tp5": tps[4], "created": time.time()}
+                                          "sl": s, "tp1": tps[0], "tp2": tps[1], "tp3": tps[2], "tp4": tps[3], "tp5": tps[4], "created": now_created}
             notify(f"⏳ سفارش لیمیت {symbol}_{sd} در {e} ثبت شد. هشتگ: {tag}")
         else:
-            notify(f"⚠️ سفارش لیمیت ثبت شد ولی ID پیدا نشد.")
+            new_sig = {"symbol": symbol, "side": sd, "entry": e, "sl": s, "tp1": tps[0], "tp2": tps[1], "tp3": tps[2],
+                       "tp4": tps[3], "tp5": tps[4], "current_stage": 0, "closed": False, "is_auto": True,
+                       "is_isolated": False, "limit_stage": 99, "fail_count": 0, "created": now_created}
+            state["pending"].setdefault(f"{symbol}_{sd}", []).append(new_sig)
+            notify(f"⏳ لیمیت {symbol}_{sd} ثبت شد (ID پیدا نشد، در انتظار اتصال).")
     else:
-        pos_id = extract_id(res, keys=("positionId", "id"))
+        pos_id = extract_id(res, keys=("positionId", "position_id", "id"))
         new_sig = {"symbol": symbol, "side": sd, "entry": e, "sl": s, "tp1": tps[0], "tp2": tps[1], "tp3": tps[2],
                    "tp4": tps[3], "tp5": tps[4], "current_stage": 0, "closed": False, "is_auto": True,
-                   "is_isolated": False, "limit_stage": 99, "fail_count": 0, "created": time.time()}
+                   "is_isolated": False, "limit_stage": 99, "fail_count": 0, "created": now_created}
         if pos_id:
             state["targets"][pos_id] = new_sig
             notify(f"🤖 پوزیشن خودکار {symbol}_{sd} باز شد.")
@@ -614,9 +618,9 @@ def handle_manual(state, parts):
     try: e = float(parts[3]); margin = float(parts[4]); lev = float(parts[5])
     except ValueError: notify("❌ اعداد معتبر نیستند."); return
     if e <= 0 or sd not in ("LONG", "SHORT"): notify("❌ ورودی نامعتبر."); return
-    key = f"{symbol}_{sd}"
+    key = make_pos_key(symbol, sd, e, margin, lev)
     state["manual_positions"][key] = {"symbol": symbol, "side": sd, "entry": e, "margin": margin, "leverage": lev, "missing": 0, "created": time.time()}
-    notify(f"👁️ پوزیشن دستی {key} ثبت شد.\nبدون مدیریت استاپ | شامل در سود سبد")
+    notify(f"👁️ پوزیشن دستی {key} ثبت شد.")
 
 def make_pos_key(symbol, side, entry, margin, lev):
     return f"{symbol}_{side}_{fmt_num(entry)}_{fmt_num(margin)}_{fmt_num(lev)}"
@@ -867,12 +871,21 @@ def manage_positions(state):
     closed_positions = [p for p in items if p.get("status") == "CLOSED"]
     open_keys = {str(p["id"]) for p in open_positions}
 
-    # لیمیت‌ها: اتصال و انقضا
+    # 👇 چسباندن سفارش‌های لیمیت به پوزیشن‌های باز (با چک قیمت ورود و جلوگیری از دزدیدن پوزیشن دستی)
     for tag in list(state.get("limit_orders", {}).keys()):
         order = state["limit_orders"][tag]
-        matched_pos = next((p for p in open_positions if str(p["id"]) == str(order["order_id"])), None) \
-            or next((p for p in open_positions if str(p["id"]) not in state["targets"]
-                     and p["symbol"] == f"{order['symbol']}USDT" and p["side"] == order["side"]), None)
+        matched_pos = None
+        for p in open_positions:
+            if p["symbol"] == f"{order['symbol']}USDT" and p["side"] == order["side"]:
+                if str(p["id"]) == str(order["order_id"]):
+                    matched_pos = p; break
+                p_entry = float(p.get("entryPrice") or 0)
+                p_margin = float(p.get("initialMargin") or 0)
+                p_lev = float(p.get("leverage") or 0)
+                if (str(p["id"]) not in state["targets"]
+                    and abs(p_entry - order["entry"]) / order["entry"] < 0.005
+                    and abs(p_lev - AUTO_LEVERAGE) <= 2):
+                    matched_pos = p; break
         if matched_pos:
             pos_id = str(matched_pos["id"])
             state["targets"][pos_id] = {
@@ -880,10 +893,10 @@ def manage_positions(state):
                 "sl": order["sl"], "tp1": order["tp1"], "tp2": order["tp2"], "tp3": order["tp3"],
                 "tp4": order["tp4"], "tp5": order["tp5"],
                 "current_stage": 0, "closed": False, "is_auto": True, "is_isolated": False,
-                "limit_stage": 99, "fail_count": 0, "created": time.time()
+                "limit_stage": 99, "fail_count": 0, "created": order.get("created", now_ts)
             }
             del state["limit_orders"][tag]
-            notify(f"✅ سفارش لیمیت {tag} فعال شد! {order['symbol']}_{order['side']}")
+            notify(f"✅ سفارش لیمیت {tag} فعال شد! {order['symbol']}_{order['side']} وارد مدیریت خودکار شد.")
             open_keys.add(pos_id)
 
     closed_ids = {str(p.get("id")) for p in closed_positions}
@@ -896,6 +909,36 @@ def manage_positions(state):
             if cancel_limit_order(state, order["order_id"]):
                 notify(f"⏳ زمان سفارش لیمیت {tag} تمام شد و کنسل شد.")
                 del state["limit_orders"][tag]
+
+    # 👇 چسباندن سیگنال‌های pending به پوزیشن‌های باز (فیکس اصلی!)
+    for pos in open_positions:
+        pos_id = str(pos["id"])
+        if pos_id in state["targets"]: continue
+        symbol = pos["symbol"].replace("USDT", "")
+        side = pos["side"]
+        key_base = f"{symbol}_{side}"
+        queue = state.get("pending", {}).get(key_base)
+        if not queue: continue
+        # اگه این پوزیشن قبلاً با کامند دستی/کاستوم/سیگنال/... ثبت شده، دست نزن
+        already = False
+        for d_key in ("sig_positions", "manual5_positions", "rf1_positions", "custom_positions", "manual_positions"):
+            if match_by_key(state, d_key, pos, symbol, side):
+                already = True; break
+        if already: continue
+        p_entry = float(pos.get("entryPrice") or 0)
+        p_margin = float(pos.get("initialMargin") or 0)
+        # انتخاب نزدیک‌ترین سیگنال pending از نظر قیمت/مارجین
+        best_idx = None; best_diff = 1e9
+        for i, sig in enumerate(queue):
+            if sig.get("symbol") == symbol and sig.get("side") == side:
+                diff = abs(p_entry - sig["entry"]) / sig["entry"] if sig["entry"] else 1e9
+                if diff < best_diff:
+                    best_diff = diff; best_idx = i
+        if best_idx is not None and best_diff < 0.02:
+            sig = queue.pop(best_idx)
+            if not queue: del state["pending"][key_base]
+            state["targets"][pos_id] = sig
+            notify(f"🔗 اتصال موفق! پوزیشن {key_base} به سیگنال خودکار متصل شد.")
 
     manual_parts = ["📊 <b>داشبورد دستی</b>"]
     auto_parts = ["🤖 <b>داشبورد خودکار</b>"]
@@ -914,9 +957,10 @@ def manage_positions(state):
         cur_sl = float(pos.get("stopLoss") or 0)
         cur_tp = float(pos.get("takeProfit") or 0)
         is_long = (side == "LONG")
-        created_ts = get_position_open_ts(pos, now_ts - 3600)
+        t_in_targets = state["targets"].get(pos_id)
+        fallback_created = t_in_targets.get("created", now_ts - 7200) if t_in_targets else (now_ts - 7200)
+        created_ts = get_position_open_ts(pos, fallback_created)
 
-        # ثبت سقف/کف محلی
         if price > 0:
             ext = state.setdefault("price_ext", {})
             ex = ext.get(pos_id)
@@ -987,7 +1031,6 @@ def manage_positions(state):
                 if len("\n".join(auto_parts)) + len(card) < 3500: auto_parts.append(card)
                 continue
 
-            # manual states
             if not is_isolated: manual_pnl += pnl; manual_margin += margin
             price_10 = entry + ((margin * 0.10) / size if is_long else -(margin * 0.10) / size)
             tol = max(1e-8, price * 1e-5)
@@ -1022,7 +1065,6 @@ def manage_positions(state):
             if len("\n".join(manual_parts)) + len(card) < 3500: manual_parts.append(card)
             continue
 
-        # Custom
         if is_custom_pos:
             matched_custom_key = None
             for ck, cv in state["custom_positions"].items():
@@ -1071,7 +1113,6 @@ def manage_positions(state):
                 if len("\n".join(custom_parts)) + len(card) < 3500: custom_parts.append(card)
                 continue
 
-        # SIG
         if sig_key:
             c = state["sig_positions"][sig_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
@@ -1100,7 +1141,6 @@ def manage_positions(state):
             if len("\n".join(sig_parts)) + len(card) < 3500: sig_parts.append(card)
             continue
 
-        # MANUAL5
         if m5_key:
             c = state["manual5_positions"][m5_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
@@ -1130,7 +1170,6 @@ def manage_positions(state):
             if len("\n".join(manual5_parts)) + len(card) < 3500: manual5_parts.append(card)
             continue
 
-        # RF1
         if rf1_key:
             c = state["rf1_positions"][rf1_key]
             pnl = float(pos.get("unrealizedPnL") or 0)
@@ -1159,7 +1198,6 @@ def manage_positions(state):
             if len("\n".join(rf1_parts)) + len(card) < 3500: rf1_parts.append(card)
             continue
 
-        # Manual passive
         matched_manual_key = None
         for mk, mv in state["manual_positions"].items():
             if mv["symbol"] == symbol and mv["side"] == side:
@@ -1181,12 +1219,10 @@ def manage_positions(state):
 
         manual_unmanaged.append(key_base)
 
-    # پاکسازی
     for d in ("price_ext", "hist_check_ts", "rf_done"):
         for k in list(state.get(d, {}).keys()):
             if k not in open_keys: del state[d][k]
 
-    # بررسی بسته شدن targets
     for key in list(state["targets"].keys()):
         if key in open_keys or state["targets"][key].get("closed"): continue
         match = [p for p in closed_positions if str(p.get("id")) == key]
@@ -1207,7 +1243,6 @@ def manage_positions(state):
         notify(f"{prefix} <b>پوزیشن {sym}_{sd} بسته شد!</b>\nوضعیت: {status_msg}\nسود/ضرر: <code>{pnl:+.2f} USDT</code> {emoji}")
         del state["targets"][key]
 
-    # پاکسازی manual/custom/sig/manual5/rf1 با is_pos_still_open
     for d_key, d_val in [("manual_positions", "دستی"), ("custom_positions", "کاستوم"),
                           ("sig_positions", "سیگنال ۲/۳ تارگته"), ("manual5_positions", "دستی ۵ تارگته"),
                           ("rf1_positions", "RF1")]:
@@ -1221,7 +1256,6 @@ def manage_positions(state):
             else:
                 mv["missing"] = 0
 
-    # Portfolio TP
     if manual_margin > 0:
         non_isolated_positions = [t for t in state["targets"].values() if not t.get("is_auto") and not t.get("is_isolated")]
         target_pct = get_dynamic_tp_percent(len(non_isolated_positions))
