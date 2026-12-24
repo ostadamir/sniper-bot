@@ -26,7 +26,7 @@
             "leverage": 30.0,
             "tp1": 0.05036,
             "stage": 1,
-            "missing": 1,
+            "missing": 2,
             "created": 1798110350.824518
         },
         "DOGE_LONG_0.05008_25_30": {
@@ -37,14 +37,14 @@
             "leverage": 30.0,
             "tp1": 0.05036,
             "stage": 1,
-            "missing": 1,
+            "missing": 2,
             "created": 1798111431.653784
         }
     },
     "rf1_dashboard_id": 1381,
     "price_ext": {
         "2816891831": {
-            "lo": 3640.81,
+            "lo": 3640.09,
             "hi": 3644.07
         }
     },
