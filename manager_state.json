@@ -18,17 +18,6 @@
     "manual5_positions": {},
     "manual5_dashboard_id": 1380,
     "rf1_positions": {
-        "DASH_LONG_29.42_15_50": {
-            "symbol": "DASH",
-            "side": "LONG",
-            "entry": 29.42,
-            "margin": 15.0,
-            "leverage": 50.0,
-            "tp1": 29.59,
-            "stage": 0,
-            "missing": 2,
-            "created": 1798109754.6721299
-        },
         "DOGE_LONG_0.05009_18_30": {
             "symbol": "DOGE",
             "side": "LONG",
@@ -50,17 +39,6 @@
             "stage": 0,
             "missing": 0,
             "created": 1798111431.653784
-        },
-        "DASH_LONG_29.43_15_50": {
-            "symbol": "DASH",
-            "side": "LONG",
-            "entry": 29.43,
-            "margin": 15.0,
-            "leverage": 50.0,
-            "tp1": 29.59,
-            "stage": 0,
-            "missing": 2,
-            "created": 1798111431.9375038
         }
     },
     "rf1_dashboard_id": 1381,
