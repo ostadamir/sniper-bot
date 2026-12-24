@@ -32,21 +32,14 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1798062348.0700033
         }
     },
     "manual5_dashboard_id": 1380,
     "rf1_positions": {},
     "rf1_dashboard_id": 1381,
-    "price_ext": {
-        "2814359236": {
-            "lo": 452.47,
-            "hi": 458.38
-        }
-    },
-    "hist_check_ts": {
-        "2814359236": 1798091499.5883076
-    },
+    "price_ext": {},
+    "hist_check_ts": {},
     "custom_dashboard_id": 1378
 }
