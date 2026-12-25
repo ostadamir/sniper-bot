@@ -17,19 +17,7 @@
     "sig_dashboard_id": 1379,
     "manual5_positions": {},
     "manual5_dashboard_id": 1380,
-    "rf1_positions": {
-        "HYPE_SHORT_70.086_20_40": {
-            "symbol": "HYPE",
-            "side": "SHORT",
-            "entry": 70.086,
-            "margin": 20.0,
-            "leverage": 40.0,
-            "tp1": 69.666,
-            "stage": 0,
-            "missing": 2,
-            "created": 1798187333.6909509
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1381,
     "price_ext": {
         "2817087462": {
