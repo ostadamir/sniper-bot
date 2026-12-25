@@ -37,27 +37,7 @@
     },
     "sig_positions": {},
     "sig_dashboard_id": 1379,
-    "manual5_positions": {
-        "BNB_SHORT_471.13_25_40": {
-            "symbol": "BNB",
-            "side": "SHORT",
-            "entry": 471.13,
-            "margin": 25.0,
-            "leverage": 40.0,
-            "sl": 475.0,
-            "tps": [
-                470.16,
-                468.26,
-                466.37,
-                464.47,
-                462.57
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1798201254.143799
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1380,
     "rf1_positions": {},
     "rf1_dashboard_id": 1381,
