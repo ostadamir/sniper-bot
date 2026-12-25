@@ -1,6 +1,27 @@
 {
     "targets": {},
-    "pending": {},
+    "pending": {
+        "BNB_SHORT": [
+            {
+                "symbol": "BNB",
+                "side": "SHORT",
+                "entry": 472.05,
+                "sl": 475.090125,
+                "tp1": 470.16,
+                "tp2": 468.26,
+                "tp3": 466.37,
+                "tp4": 464.47,
+                "tp5": 462.57000000000005,
+                "current_stage": 0,
+                "closed": false,
+                "is_auto": true,
+                "is_isolated": false,
+                "limit_stage": 99,
+                "fail_count": 0,
+                "created": 1798200999.1191406
+            }
+        ]
+    },
     "limit_orders": {},
     "queue_retries": {},
     "offset": 209535625,
