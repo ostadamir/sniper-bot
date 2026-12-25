@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535624,
+    "offset": 209535625,
     "dashboard_id": 1376,
     "auto_dashboard_id": 1377,
     "check_engine_id": 1382,
@@ -17,7 +17,19 @@
     "sig_dashboard_id": 1379,
     "manual5_positions": {},
     "manual5_dashboard_id": 1380,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "HYPE_SHORT_70.086_20_40": {
+            "symbol": "HYPE",
+            "side": "SHORT",
+            "entry": 70.086,
+            "margin": 20.0,
+            "leverage": 40.0,
+            "tp1": 69.666,
+            "stage": 0,
+            "missing": 0,
+            "created": 1798187333.6909509
+        }
+    },
     "rf1_dashboard_id": 1381,
     "price_ext": {
         "2817087462": {
@@ -26,13 +38,16 @@
         },
         "2819322278": {
             "lo": 70.1,
-            "hi": 70.11
+            "hi": 70.115
         },
         "2819324413": {
             "lo": 70.11,
-            "hi": 70.11
+            "hi": 70.115
         }
     },
-    "hist_check_ts": {},
+    "hist_check_ts": {
+        "2819324413": 1798187334.5196416,
+        "2819322278": 1798187334.7209024
+    },
     "custom_dashboard_id": 1378
 }
