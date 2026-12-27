@@ -21,8 +21,8 @@ PORTFOLIO_TP_PERCENT_5 = 15.0
 PORTFOLIO_TP_PERCENT_DEFAULT = 10.0
 
 MAX_AUTO_POSITIONS = 2
-AUTO_MARGIN_PERCENT = 20.0
-AUTO_LEVERAGE = 35
+AUTO_MARGIN_PERCENT = 12.0
+AUTO_LEVERAGE = 30
 MAX_ENTRY_DEV = 0.01
 MIN_TP_DIST = 0.003      
 MIN_SL_DIST = 0.001      
@@ -79,7 +79,7 @@ def edit_telegram(message_id, text):
             time.sleep(2)
         except Exception:
             time.sleep(2)
-    return True  # خطای موقت: پیام تکراری نساز
+    return True
 
 def notify(msg):
     print("NOTIFY:", strip_tags(msg)[:300].replace("\n", " | "), flush=True)
@@ -207,7 +207,6 @@ def get_recent_high_low(state, symbol, start_ts):
     errors = []
     UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
-    # OKX: SWAP و SPOT
     for instId in [f"{symbol}-USDT-SWAP", f"{symbol}-USDT"]:
         try:
             all_h, all_l = [], []
@@ -231,7 +230,6 @@ def get_recent_high_low(state, symbol, start_ts):
         except: pass
     errors.append("OKX")
 
-    # KuCoin Futures
     try:
         sym = f"{symbol}USDTM"
         url = f"https://api-futures.kucoin.com/api/v1/kline/query?symbol={sym}&granularity=1&from={start_s}&to={now_s}"
@@ -246,7 +244,6 @@ def get_recent_high_low(state, symbol, start_ts):
     except: pass
     errors.append("KuCoin")
 
-    # Gate.io Futures
     try:
         url = f"https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract={symbol}_USDT&interval=1m&from={start_s}&to={now_s}"
         r = requests.get(url, headers=UA, timeout=8).json()
@@ -256,7 +253,6 @@ def get_recent_high_low(state, symbol, start_ts):
     except: pass
     errors.append("Gate")
 
-    # Bybit
     try:
         url = f"https://api.bybit.com/v5/market/kline?category=linear&symbol={symbol}USDT&interval=1&start={start_ms}&end={now_ms}&limit=1000"
         r = requests.get(url, headers=UA, timeout=8)
@@ -269,7 +265,6 @@ def get_recent_high_low(state, symbol, start_ts):
     except: pass
     errors.append("Bybit")
 
-    # Bitget
     try:
         url = f"https://api.bitget.com/api/v2/mix/market/candles?symbol={symbol}USDT&productType=usdt-futures&granularity=1m&startTime={start_ms}&endTime={now_ms}&limit=100"
         r = requests.get(url, headers=UA, timeout=8).json()
@@ -1007,12 +1002,20 @@ def manage_positions(state):
         user_secured_profit = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
         rf = state.setdefault("rf_done", {})
 
-        # AUTO ریسک‌فری روی TP2
-        if entry > 0 and price > 0 and pos_id not in rf and pos_id in state["targets"]:
+        # AUTO ریسک‌فری روی TP2 + بازگرداندن استاپ در صورت تغییر دستی TP
+        if entry > 0 and price > 0 and pos_id in state["targets"]:
             t = state["targets"][pos_id]
             if t.get("is_auto"):
                 tp2_val = t.get("tp2", 0)
-                if tp2_val > 0:
+                if pos_id in rf and tp2_val > 0:
+                    # قبلاً ریسک‌فری شده ولی استاپ برگشته (مثلاً کاربر TP رو دست زد)
+                    if not user_secured_profit:
+                        new_sl = patch_be_safe(state, pos_id, entry, cur_tp if cur_tp > 0 else 0)
+                        if new_sl is not None:
+                            cur_sl = new_sl
+                            pos["stopLoss"] = str(new_sl)
+                            notify(f"🔁 {key_base}: استاپ پس از تغییر TP برگشته بود؛ دوباره روی {fmt_num(new_sl)} قفل شد.")
+                elif tp2_val > 0 and pos_id not in rf:
                     src = history_hit(state, pos_id, tp2_val, is_long, symbol, created_ts, price)
                     if src and src != "now":
                         notify(f"🕰️ {key_base}: قبلاً به TP2 ({tp2_val}) رسیده بود. (منبع: {src})")
