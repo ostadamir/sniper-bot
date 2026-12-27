@@ -56,25 +56,6 @@
             "rf1": false,
             "missing": 0,
             "created": 1798382925.4269035
-        },
-        "ETH_SHORT_1597.34_40_50": {
-            "symbol": "ETH",
-            "side": "SHORT",
-            "entry": 1597.34,
-            "margin": 40.0,
-            "leverage": 50.0,
-            "sl": 1609.32,
-            "tps": [
-                1589.38,
-                1580.53,
-                1571.68,
-                1562.83,
-                1553.98
-            ],
-            "stage": 1,
-            "rf1": false,
-            "missing": 2,
-            "created": 1798382925.859349
         }
     },
     "manual5_dashboard_id": 1380,
