@@ -10,7 +10,7 @@
             "tp3": 1571.68,
             "tp4": 1562.83,
             "tp5": 1553.98,
-            "current_stage": 0,
+            "current_stage": 1,
             "closed": false,
             "is_auto": true,
             "is_isolated": false,
@@ -32,7 +32,9 @@
     "day_balance": 191.02736969915006,
     "manual_positions": {},
     "custom_positions": {},
-    "rf_done": {},
+    "rf_done": {
+        "2825816124": true
+    },
     "sig_positions": {},
     "sig_dashboard_id": 1379,
     "manual5_positions": {},
@@ -45,11 +47,11 @@
             "hi": 50087.1
         },
         "2825816124": {
-            "lo": 1590.02,
+            "lo": 1577.3,
             "hi": 1597.37
         },
         "2825818867": {
-            "lo": 1590.02,
+            "lo": 1577.3,
             "hi": 1597.05
         }
     },
