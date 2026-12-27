@@ -12,9 +12,7 @@
     "day_balance": 191.02736969915006,
     "manual_positions": {},
     "custom_positions": {},
-    "rf_done": {
-        "2825816124": true
-    },
+    "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1379,
     "manual5_positions": {},
@@ -24,15 +22,9 @@
     "price_ext": {
         "2823604143": {
             "lo": 49007.1,
-            "hi": 50087.1
-        },
-        "2825816124": {
-            "lo": 1575.11,
-            "hi": 1601.74
+            "hi": 50168.4
         }
     },
-    "hist_check_ts": {
-        "2825816124": 1798378318.7518144
-    },
+    "hist_check_ts": {},
     "custom_dashboard_id": 1378
 }
