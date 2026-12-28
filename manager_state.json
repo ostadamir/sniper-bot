@@ -1,5 +1,25 @@
 {
-    "targets": {},
+    "targets": {
+        "2828351560": {
+            "symbol": "ETH",
+            "side": "LONG",
+            "entry": 1530.78,
+            "sl": 1518.41305,
+            "tp1": 1539.19,
+            "tp2": 1547.6,
+            "tp3": 1556.01,
+            "tp4": 1564.42,
+            "tp5": 1572.83,
+            "current_stage": 0,
+            "closed": false,
+            "is_auto": true,
+            "is_isolated": false,
+            "limit_stage": 99,
+            "fail_count": 0,
+            "created": 1798443106.0017712,
+            "missing": 0
+        }
+    },
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
@@ -39,8 +59,14 @@
         "2828291002": {
             "lo": 0.10255,
             "hi": 0.10361
+        },
+        "2828351560": {
+            "lo": 1536.8,
+            "hi": 1536.8
         }
     },
-    "hist_check_ts": {},
+    "hist_check_ts": {
+        "2828351560": 1798443107.1451259
+    },
     "custom_dashboard_id": 1378
 }
