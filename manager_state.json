@@ -17,19 +17,7 @@
     "sig_dashboard_id": 1379,
     "manual5_positions": {},
     "manual5_dashboard_id": 1380,
-    "rf1_positions": {
-        "NEAR_SHORT_2.119_25_75": {
-            "symbol": "NEAR",
-            "side": "SHORT",
-            "entry": 2.119,
-            "margin": 25.0,
-            "leverage": 75.0,
-            "tp1": 2.105,
-            "stage": 0,
-            "missing": 2,
-            "created": 1798468611.6493688
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1381,
     "price_ext": {
         "2829206860": {
