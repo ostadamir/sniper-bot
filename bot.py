@@ -715,6 +715,7 @@ def handle_sig(state, parts):
     notify(f"📐 سیگنال {len(tps)} تارگته {key} ثبت شد.")
 
 def match_by_key(state, dict_name, pos, symbol, side):
+    """قفل کردن هر سیگنال به یک pos_id مشخص؛ پوزیشن دوم دیگه به این سیگنال نمی‌چسبه."""
     pos_id = str(pos.get("id", ""))
     if pos_id in state.get("targets", {}): return None
     p_entry = float(pos.get("entryPrice") or 0)
@@ -723,9 +724,16 @@ def match_by_key(state, dict_name, pos, symbol, side):
     if p_entry <= 0 or p_lev <= 0: return None
     for mk, mv in state.get(dict_name, {}).items():
         if mv["symbol"] == symbol and mv["side"] == side:
+            bound = mv.get("bound_pos_id")
+            if bound:
+                if str(bound) == pos_id:
+                    return mk           # پوزیشنِ قفل‌شده
+                continue                # سیگنال به یه پوزیشن دیگه قفله، این رو رد کن
+            # هنوز قفل نشده -> چک کن مچ می‌شه یا نه و اگه شد، قفلش کن
             if (abs(p_entry - mv["entry"]) / mv["entry"] < 0.005
                 and abs(p_margin - mv["margin"]) < 2.0
                 and p_lev == mv["leverage"]):
+                mv["bound_pos_id"] = pos_id
                 return mk
     return None
 
@@ -867,8 +875,14 @@ def get_close_status(stage, why, is_auto=False):
     return "⚖️ بسته شده (نامشخص)"
 
 def is_pos_still_open(mv, open_positions):
+    bound = mv.get("bound_pos_id")
     for p in open_positions:
+        pid = str(p.get("id", ""))
+        if bound and pid != str(bound):
+            continue
         if p["symbol"] == f"{mv['symbol']}USDT" and p["side"] == mv["side"]:
+            if bound:
+                return True     # پوزیشنِ قفل‌شده هنوز بازه
             p_entry = float(p.get("entryPrice") or 0)
             p_margin = float(p.get("initialMargin") or 0)
             p_lev = float(p.get("leverage") or 0)
@@ -876,6 +890,7 @@ def is_pos_still_open(mv, open_positions):
                 and abs(p_entry - mv["entry"]) / mv["entry"] < 0.005
                 and abs(p_margin - mv["margin"]) < 2.0
                 and p_lev == mv["leverage"]):
+                mv["bound_pos_id"] = pid   # قفلش کن
                 return True
     return False
 
@@ -986,15 +1001,8 @@ def manage_positions(state):
                 if price < ex.get("lo", price): ex["lo"] = price
                 if price > ex.get("hi", price): ex["hi"] = price
 
-        is_custom_pos = False
-        for ck, cv in state["custom_positions"].items():
-            if cv["symbol"] == symbol and cv["side"] == side:
-                p_entry = float(pos.get("entryPrice") or 0)
-                p_margin = float(pos.get("initialMargin") or 0)
-                p_lev = float(pos.get("leverage") or 0)
-                if abs(p_entry - cv["entry"]) / cv["entry"] < 0.005 and abs(p_margin - cv["margin"]) < 2.0 and p_lev == cv["leverage"]:
-                    is_custom_pos = True; break
-
+        # با match_by_key (قفل‌شونده)
+        custom_key = match_by_key(state, "custom_positions", pos, symbol, side) if pos_id not in state["targets"] else None
         sig_key = match_by_key(state, "sig_positions", pos, symbol, side) if pos_id not in state["targets"] else None
         m5_key = match_by_key(state, "manual5_positions", pos, symbol, side) if pos_id not in state["targets"] else None
         rf1_key = match_by_key(state, "rf1_positions", pos, symbol, side) if pos_id not in state["targets"] else None
@@ -1008,7 +1016,6 @@ def manage_positions(state):
             if t.get("is_auto"):
                 tp2_val = t.get("tp2", 0)
                 if pos_id in rf and tp2_val > 0:
-                    # قبلاً ریسک‌فری شده ولی استاپ برگشته (مثلاً کاربر TP رو دست زد)
                     if not user_secured_profit:
                         new_sl = patch_be_safe(state, pos_id, entry, cur_tp if cur_tp > 0 else 0)
                         if new_sl is not None:
@@ -1090,53 +1097,44 @@ def manage_positions(state):
             if len("\n".join(manual_parts)) + len(card) < 3500: manual_parts.append(card)
             continue
 
-        if is_custom_pos:
-            matched_custom_key = None
-            for ck, cv in state["custom_positions"].items():
-                if cv["symbol"] == symbol and cv["side"] == side:
-                    p_entry = float(pos.get("entryPrice") or 0)
-                    p_margin = float(pos.get("initialMargin") or 0)
-                    p_lev = float(pos.get("leverage") or 0)
-                    if abs(p_entry - cv["entry"]) / cv["entry"] < 0.005 and abs(p_margin - cv["margin"]) < 2.0 and p_lev == cv["leverage"]:
-                        matched_custom_key = ck; break
-            if matched_custom_key:
-                c = state["custom_positions"][matched_custom_key]
-                pnl = float(pos.get("unrealizedPnL") or 0)
-                g = 1 if is_long else -1
-                dist1 = abs(c["tp1"] - entry)
-                p93 = entry + g * dist1 * 0.93; p85 = entry + g * dist1 * 0.85
-                tp13 = c["tp1"] + g * abs(c["tp2"] - c["tp1"]) * 0.3
-                tp15 = c["tp1"] + g * abs(c["tp2"] - c["tp1"]) * 0.5
-                tp25 = c["tp2"] + g * abs(c["tp3"] - c["tp2"]) * 0.5
-                tp35 = c["tp3"] + g * abs(c["tp4"] - c["tp3"]) * 0.5
-                def hit(lvl): return price >= lvl if is_long else price <= lvl
-                stage = c.get("stage", 0); new_sl = cur_sl; new_tp = cur_tp; changed = False; reason = ""
-                if user_secured_profit: pass
-                elif stage == 0 and hit(p93): new_sl = p85; new_tp = c["tp4"]; stage = 1; changed = True; reason = "قفل ۸۵٪ مسیر TP1"
-                elif stage == 1 and hit(tp13): new_sl = c["tp1"]; stage = 2; changed = True; reason = "استاپ روی TP1"
-                elif stage == 2 and hit(c["tp2"]): new_sl = tp15; stage = 3; changed = True; reason = "استاپ روی TP1.5"
-                elif stage == 3 and hit(tp25): new_sl = c["tp2"]; stage = 4; changed = True; reason = "استاپ روی TP2"
-                elif stage == 4 and hit(c["tp3"]): new_sl = tp25; stage = 5; changed = True; reason = "استاپ روی TP2.5"
-                elif stage == 5 and hit(tp35): new_sl = c["tp3"]; stage = 6; changed = True; reason = "استاپ روی TP3"
-                elif stage == 6 and hit(c["tp4"]):
-                    if close_position_market(state, pos_id):
-                        notify(f"🎯 تارگت نهایی کاستوم {key_base} زده شد.")
-                        state["custom_positions"].pop(matched_custom_key, None)
-                    continue
-                if changed:
-                    if patch_tpsl(state, pos_id, new_sl, new_tp):
-                        c["stage"] = stage; cur_sl = new_sl
-                        notify(f"⚙️ کاستوم {key_base}: {reason}")
-                stage_txt = CUSTOM_STAGE_TEXT.get(c["stage"], ("در حال مدیریت", ""))
-                emoji = "🟢" if pnl >= 0 else "🔴"
-                card = f"{emoji} <b>{key_base}</b> | ⚙️ کاستوم\n"
-                card += f"💵 سود شناور: <code>{pnl:+.2f} USDT</code>\n"
-                card += f"🛑 استاپ فعلی: <code>{cur_sl:.4f}</code>\n"
-                if user_secured_profit: card += "✋ استاپ دستی (در سود)\n"
-                card += f"📌 وضعیت: {stage_txt[0]}\n"
-                card += f"⏳ در مسیر: {stage_txt[1]}\n"
-                if len("\n".join(custom_parts)) + len(card) < 3500: custom_parts.append(card)
+        if custom_key:
+            c = state["custom_positions"][custom_key]
+            pnl = float(pos.get("unrealizedPnL") or 0)
+            g = 1 if is_long else -1
+            dist1 = abs(c["tp1"] - entry)
+            p93 = entry + g * dist1 * 0.93; p85 = entry + g * dist1 * 0.85
+            tp13 = c["tp1"] + g * abs(c["tp2"] - c["tp1"]) * 0.3
+            tp15 = c["tp1"] + g * abs(c["tp2"] - c["tp1"]) * 0.5
+            tp25 = c["tp2"] + g * abs(c["tp3"] - c["tp2"]) * 0.5
+            tp35 = c["tp3"] + g * abs(c["tp4"] - c["tp3"]) * 0.5
+            def hit(lvl): return price >= lvl if is_long else price <= lvl
+            stage = c.get("stage", 0); new_sl = cur_sl; new_tp = cur_tp; changed = False; reason = ""
+            if user_secured_profit: pass
+            elif stage == 0 and hit(p93): new_sl = p85; new_tp = c["tp4"]; stage = 1; changed = True; reason = "قفل ۸۵٪ مسیر TP1"
+            elif stage == 1 and hit(tp13): new_sl = c["tp1"]; stage = 2; changed = True; reason = "استاپ روی TP1"
+            elif stage == 2 and hit(c["tp2"]): new_sl = tp15; stage = 3; changed = True; reason = "استاپ روی TP1.5"
+            elif stage == 3 and hit(tp25): new_sl = c["tp2"]; stage = 4; changed = True; reason = "استاپ روی TP2"
+            elif stage == 4 and hit(c["tp3"]): new_sl = tp25; stage = 5; changed = True; reason = "استاپ روی TP2.5"
+            elif stage == 5 and hit(tp35): new_sl = c["tp3"]; stage = 6; changed = True; reason = "استاپ روی TP3"
+            elif stage == 6 and hit(c["tp4"]):
+                if close_position_market(state, pos_id):
+                    notify(f"🎯 تارگت نهایی کاستوم {key_base} زده شد.")
+                    state["custom_positions"].pop(custom_key, None)
                 continue
+            if changed:
+                if patch_tpsl(state, pos_id, new_sl, new_tp):
+                    c["stage"] = stage; cur_sl = new_sl
+                    notify(f"⚙️ کاستوم {key_base}: {reason}")
+            stage_txt = CUSTOM_STAGE_TEXT.get(c["stage"], ("در حال مدیریت", ""))
+            emoji = "🟢" if pnl >= 0 else "🔴"
+            card = f"{emoji} <b>{key_base}</b> | ⚙️ کاستوم\n"
+            card += f"💵 سود شناور: <code>{pnl:+.2f} USDT</code>\n"
+            card += f"🛑 استاپ فعلی: <code>{cur_sl:.4f}</code>\n"
+            if user_secured_profit: card += "✋ استاپ دستی (در سود)\n"
+            card += f"📌 وضعیت: {stage_txt[0]}\n"
+            card += f"⏳ در مسیر: {stage_txt[1]}\n"
+            if len("\n".join(custom_parts)) + len(card) < 3500: custom_parts.append(card)
+            continue
 
         if sig_key:
             c = state["sig_positions"][sig_key]
@@ -1223,15 +1221,9 @@ def manage_positions(state):
             if len("\n".join(rf1_parts)) + len(card) < 3500: rf1_parts.append(card)
             continue
 
-        matched_manual_key = None
-        for mk, mv in state["manual_positions"].items():
-            if mv["symbol"] == symbol and mv["side"] == side:
-                p_entry = float(pos.get("entryPrice") or 0); p_margin = float(pos.get("initialMargin") or 0)
-                p_lev = float(pos.get("leverage") or 0)
-                if abs(p_entry - mv["entry"]) / mv["entry"] < 0.005 and abs(p_margin - mv["margin"]) < 2.0 and p_lev == mv["leverage"]:
-                    matched_manual_key = mk; break
-        if matched_manual_key:
-            m = state["manual_positions"][matched_manual_key]
+        manual_key = match_by_key(state, "manual_positions", pos, symbol, side) if pos_id not in state["targets"] else None
+        if manual_key:
+            m = state["manual_positions"][manual_key]
             pnl = float(pos.get("unrealizedPnL") or 0); margin = float(pos.get("initialMargin") or 0)
             manual_pnl += pnl; manual_margin += margin
             emoji = "🟢" if pnl >= 0 else "🔴"
