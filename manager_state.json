@@ -27,7 +27,8 @@
             "tp1": 95.26,
             "stage": 0,
             "missing": 0,
-            "created": 1798536104.3310506
+            "created": 1798536104.3310506,
+            "bound_pos_id": "2831233219"
         }
     },
     "rf1_dashboard_id": 1477,
