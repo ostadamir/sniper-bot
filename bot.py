@@ -79,7 +79,7 @@ def edit_telegram(message_id, text):
             time.sleep(2)
         except Exception:
             time.sleep(2)
-    return True
+    return False
 
 def notify(msg):
     print("NOTIFY:", strip_tags(msg)[:300].replace("\n", " | "), flush=True)
