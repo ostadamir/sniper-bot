@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535634,
+    "offset": 209535635,
     "dashboard_id": 1472,
     "auto_dashboard_id": 1473,
     "check_engine_id": 1478,
@@ -13,24 +13,7 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sig_positions": {
-        "AAVE_SHORT_96.16_8_75": {
-            "symbol": "AAVE",
-            "side": "SHORT",
-            "entry": 96.16,
-            "margin": 8.0,
-            "leverage": 75.0,
-            "sl": 96.85,
-            "tps": [
-                95.26,
-                94.33,
-                93.38
-            ],
-            "stage": 0,
-            "missing": 0,
-            "created": 1798535809.2850988
-        }
-    },
+    "sig_positions": {},
     "sig_dashboard_id": 1475,
     "manual5_positions": {},
     "manual5_dashboard_id": 1476,
