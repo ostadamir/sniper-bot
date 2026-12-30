@@ -1,1 +1,34 @@
-{}
+{
+    "targets": {},
+    "pending": {},
+    "limit_orders": {},
+    "queue_retries": {},
+    "offset": 0,
+    "dashboard_id": 1505,
+    "auto_dashboard_id": 1506,
+    "check_engine_id": 1511,
+    "active_errors": {},
+    "day": "2026-12-30",
+    "day_balance": 131.50365562282786,
+    "manual_positions": {},
+    "custom_positions": {},
+    "rf_done": {},
+    "sig_positions": {},
+    "sig_dashboard_id": 1508,
+    "manual5_positions": {},
+    "manual5_dashboard_id": 1509,
+    "rf1_positions": {},
+    "rf1_dashboard_id": 1510,
+    "price_ext": {
+        "2831276979": {
+            "lo": 33.34,
+            "hi": 33.34
+        },
+        "2831276957": {
+            "lo": 33.34,
+            "hi": 33.34
+        }
+    },
+    "hist_check_ts": {},
+    "custom_dashboard_id": 1507
+}
