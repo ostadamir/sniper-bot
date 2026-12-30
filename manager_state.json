@@ -17,20 +17,7 @@
     "sig_dashboard_id": 1475,
     "manual5_positions": {},
     "manual5_dashboard_id": 1476,
-    "rf1_positions": {
-        "BTC_SHORT_48577.5_20_50": {
-            "symbol": "BTC",
-            "side": "SHORT",
-            "entry": 48577.5,
-            "margin": 20.0,
-            "leverage": 50.0,
-            "tp1": 48438.2,
-            "stage": 0,
-            "missing": 2,
-            "created": 1798626824.808943,
-            "bound_pos_id": "2831271447"
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1477,
     "price_ext": {},
     "hist_check_ts": {},
