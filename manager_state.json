@@ -1,5 +1,25 @@
 {
-    "targets": {},
+    "targets": {
+        "2831268910": {
+            "symbol": "BNB",
+            "side": "LONG",
+            "entry": 459.58,
+            "sl": 456.35105,
+            "tp1": 461.66,
+            "tp2": 463.75,
+            "tp3": 465.84,
+            "tp4": 467.92,
+            "tp5": 470.00000000000006,
+            "current_stage": 0,
+            "closed": false,
+            "is_auto": true,
+            "is_isolated": false,
+            "limit_stage": 99,
+            "fail_count": 0,
+            "created": 1798617720.2141547,
+            "missing": 0
+        }
+    },
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
@@ -27,8 +47,14 @@
         "2831267906": {
             "lo": 7.48,
             "hi": 7.512
+        },
+        "2831268910": {
+            "lo": 460.18,
+            "hi": 460.18
         }
     },
-    "hist_check_ts": {},
+    "hist_check_ts": {
+        "2831268910": 1798617721.3902268
+    },
     "custom_dashboard_id": 1474
 }
