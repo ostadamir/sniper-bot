@@ -1,25 +1,5 @@
 {
-    "targets": {
-        "2831280325": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 458.29,
-            "sl": 455.784275,
-            "tp1": 459.64,
-            "tp2": 461.0,
-            "tp3": 462.36,
-            "tp4": 463.73,
-            "tp5": 465.1,
-            "current_stage": 0,
-            "closed": false,
-            "is_auto": true,
-            "is_isolated": false,
-            "limit_stage": 99,
-            "fail_count": 0,
-            "created": 1798651069.5296898,
-            "missing": 0
-        }
-    },
+    "targets": {},
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
@@ -52,7 +32,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1798652150.811814,
             "bound_pos_id": "2831280305"
         },
@@ -72,7 +52,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1798652151.13731,
             "bound_pos_id": "2831280325"
         },
@@ -92,7 +72,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1798652151.4616613,
             "bound_pos_id": "2831280403"
         }
@@ -101,27 +81,11 @@
     "rf1_positions": {},
     "rf1_dashboard_id": 1510,
     "price_ext": {
-        "2831280325": {
-            "lo": 454.43,
-            "hi": 458.16
-        },
-        "2831280305": {
-            "lo": 454.43,
-            "hi": 458.16
-        },
-        "2831280403": {
-            "lo": 454.43,
-            "hi": 458.16
-        },
         "2831273814": {
             "lo": 3520.53,
             "hi": 3534.73
         }
     },
-    "hist_check_ts": {
-        "2831280325": 1798657307.6907277,
-        "2831280403": 1798657307.4222894,
-        "2831280305": 1798657308.0665085
-    },
+    "hist_check_ts": {},
     "custom_dashboard_id": 1507
 }
