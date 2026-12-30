@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535639,
+    "offset": 209535640,
     "dashboard_id": 1472,
     "auto_dashboard_id": 1473,
     "check_engine_id": 1478,
@@ -17,18 +17,33 @@
     "sig_dashboard_id": 1475,
     "manual5_positions": {},
     "manual5_dashboard_id": 1476,
-    "rf1_positions": {},
+    "rf1_positions": {
+        "BTC_SHORT_48577.5_20_50": {
+            "symbol": "BTC",
+            "side": "SHORT",
+            "entry": 48577.5,
+            "margin": 20.0,
+            "leverage": 50.0,
+            "tp1": 48438.2,
+            "stage": 0,
+            "missing": 0,
+            "created": 1798626824.808943,
+            "bound_pos_id": "2831271447"
+        }
+    },
     "rf1_dashboard_id": 1477,
     "price_ext": {
         "2831271447": {
-            "lo": 48560.5,
+            "lo": 48549.6,
             "hi": 48574.8
         },
         "2831271427": {
-            "lo": 48560.5,
+            "lo": 48549.6,
             "hi": 48574.8
         }
     },
-    "hist_check_ts": {},
+    "hist_check_ts": {
+        "2831271447": 1798626828.0181706
+    },
     "custom_dashboard_id": 1474
 }
