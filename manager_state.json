@@ -15,38 +15,17 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1475,
-    "manual5_positions": {
-        "BNB_LONG_459.93_20_61": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 459.93,
-            "margin": 20.0,
-            "leverage": 61.0,
-            "sl": 457.5,
-            "tps": [
-                461.66,
-                463.75,
-                465.84,
-                467.92,
-                470.0
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 2,
-            "created": 1798618725.4135416,
-            "bound_pos_id": "2831269100"
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1476,
     "rf1_positions": {},
     "rf1_dashboard_id": 1477,
     "price_ext": {
         "2831271447": {
-            "lo": 48574.8,
+            "lo": 48560.5,
             "hi": 48574.8
         },
         "2831271427": {
-            "lo": 48574.8,
+            "lo": 48560.5,
             "hi": 48574.8
         }
     },
