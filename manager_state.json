@@ -15,78 +15,17 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1508,
-    "manual5_positions": {
-        "BNB_LONG_457.73_20_61": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 457.73,
-            "margin": 20.0,
-            "leverage": 61.0,
-            "sl": 454.0,
-            "tps": [
-                460.5,
-                463.0,
-                465.5,
-                468.0,
-                471.0
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 9,
-            "created": 1798652150.811814,
-            "bound_pos_id": "2831280305"
-        },
-        "BNB_LONG_457.73_15_61": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 457.73,
-            "margin": 15.0,
-            "leverage": 61.0,
-            "sl": 454.0,
-            "tps": [
-                460.5,
-                463.0,
-                465.5,
-                468.0,
-                471.0
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 9,
-            "created": 1798652151.13731,
-            "bound_pos_id": "2831280325"
-        },
-        "BNB_LONG_457.8_10_49": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 457.8,
-            "margin": 10.0,
-            "leverage": 49.0,
-            "sl": 453.0,
-            "tps": [
-                460.5,
-                463.0,
-                465.5,
-                468.0,
-                471.0
-            ],
-            "stage": 0,
-            "rf1": false,
-            "missing": 9,
-            "created": 1798652151.4616613,
-            "bound_pos_id": "2831280403"
-        }
-    },
+    "manual5_positions": {},
     "manual5_dashboard_id": 1509,
     "rf1_positions": {},
     "rf1_dashboard_id": 1510,
     "price_ext": {
         "2831273814": {
             "lo": 3520.53,
-            "hi": 3539.15
+            "hi": 3539.25
         },
         "2831282478": {
-            "lo": 455.48,
+            "lo": 455.27,
             "hi": 455.65
         }
     },
