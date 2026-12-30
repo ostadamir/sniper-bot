@@ -32,7 +32,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 2,
+            "missing": 3,
             "created": 1798652150.811814,
             "bound_pos_id": "2831280305"
         },
@@ -52,7 +52,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 2,
+            "missing": 3,
             "created": 1798652151.13731,
             "bound_pos_id": "2831280325"
         },
@@ -72,7 +72,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 2,
+            "missing": 3,
             "created": 1798652151.4616613,
             "bound_pos_id": "2831280403"
         }
@@ -83,7 +83,7 @@
     "price_ext": {
         "2831273814": {
             "lo": 3520.53,
-            "hi": 3534.73
+            "hi": 3535.51
         }
     },
     "hist_check_ts": {},
