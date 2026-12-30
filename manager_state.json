@@ -1,25 +1,5 @@
 {
-    "targets": {
-        "2831268910": {
-            "symbol": "BNB",
-            "side": "LONG",
-            "entry": 459.58,
-            "sl": 456.35105,
-            "tp1": 461.66,
-            "tp2": 463.75,
-            "tp3": 465.84,
-            "tp4": 467.92,
-            "tp5": 470.00000000000006,
-            "current_stage": 0,
-            "closed": false,
-            "is_auto": true,
-            "is_isolated": false,
-            "limit_stage": 99,
-            "fail_count": 0,
-            "created": 1798617720.2141547,
-            "missing": 0
-        }
-    },
+    "targets": {},
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
@@ -52,7 +32,7 @@
             ],
             "stage": 0,
             "rf1": false,
-            "missing": 1,
+            "missing": 2,
             "created": 1798618725.4135416,
             "bound_pos_id": "2831269100"
         }
@@ -61,13 +41,15 @@
     "rf1_positions": {},
     "rf1_dashboard_id": 1477,
     "price_ext": {
-        "2831268910": {
-            "lo": 459.68,
-            "hi": 461.92
+        "2831271447": {
+            "lo": 48574.8,
+            "hi": 48574.8
+        },
+        "2831271427": {
+            "lo": 48574.8,
+            "hi": 48574.8
         }
     },
-    "hist_check_ts": {
-        "2831268910": 1798626585.7698302
-    },
+    "hist_check_ts": {},
     "custom_dashboard_id": 1474
 }
