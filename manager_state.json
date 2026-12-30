@@ -23,7 +23,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535638,
+    "offset": 209535639,
     "dashboard_id": 1472,
     "auto_dashboard_id": 1473,
     "check_engine_id": 1478,
@@ -35,7 +35,28 @@
     "rf_done": {},
     "sig_positions": {},
     "sig_dashboard_id": 1475,
-    "manual5_positions": {},
+    "manual5_positions": {
+        "BNB_LONG_459.93_20_61": {
+            "symbol": "BNB",
+            "side": "LONG",
+            "entry": 459.93,
+            "margin": 20.0,
+            "leverage": 61.0,
+            "sl": 457.5,
+            "tps": [
+                461.66,
+                463.75,
+                465.84,
+                467.92,
+                470.0
+            ],
+            "stage": 0,
+            "rf1": false,
+            "missing": 0,
+            "created": 1798618725.4135416,
+            "bound_pos_id": "2831269100"
+        }
+    },
     "manual5_dashboard_id": 1476,
     "rf1_positions": {},
     "rf1_dashboard_id": 1477,
@@ -50,15 +71,16 @@
         },
         "2831268910": {
             "lo": 459.68,
-            "hi": 460.18
+            "hi": 460.2
         },
         "2831269100": {
             "lo": 459.68,
-            "hi": 460.14
+            "hi": 460.2
         }
     },
     "hist_check_ts": {
-        "2831268910": 1798618681.4287107
+        "2831268910": 1798618681.4287107,
+        "2831269100": 1798618727.2242558
     },
     "custom_dashboard_id": 1474
 }
