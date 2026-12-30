@@ -17,28 +17,16 @@
     "sig_dashboard_id": 1508,
     "manual5_positions": {},
     "manual5_dashboard_id": 1509,
-    "rf1_positions": {
-        "DASH_LONG_34.07_10_35": {
-            "symbol": "DASH",
-            "side": "LONG",
-            "entry": 34.07,
-            "margin": 10.0,
-            "leverage": 35.0,
-            "tp1": 35.04,
-            "stage": 0,
-            "missing": 9,
-            "created": 1798645798.0748005
-        }
-    },
+    "rf1_positions": {},
     "rf1_dashboard_id": 1510,
     "price_ext": {
         "2831276979": {
             "lo": 33.34,
-            "hi": 33.63
+            "hi": 33.64
         },
         "2831276957": {
             "lo": 33.34,
-            "hi": 33.63
+            "hi": 33.64
         }
     },
     "hist_check_ts": {},
