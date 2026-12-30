@@ -31,7 +31,7 @@ MAX_DAILY_LOSS_PERCENT = 70.0
 PENDING_TTL_SEC = 24 * 3600
 LIMIT_ORDER_TTL_SEC = 24 * 3600
 ERROR_TTL_SEC = 12 * 3600 
-MISSING_LIMIT = 3 
+MISSING_LIMIT = 10
 HIST_CHECK_MIN_SEC = 90
 BE_BUFFER_BPS = [1, 5, 20, 50]
 
@@ -727,15 +727,37 @@ def match_by_key(state, dict_name, pos, symbol, side):
             bound = mv.get("bound_pos_id")
             if bound:
                 if str(bound) == pos_id:
-                    return mk           # پوزیشنِ قفل‌شده
-                continue                # سیگنال به یه پوزیشن دیگه قفله، این رو رد کن
-            # هنوز قفل نشده -> چک کن مچ می‌شه یا نه و اگه شد، قفلش کن
+                    return mk
+                continue
             if (abs(p_entry - mv["entry"]) / mv["entry"] < 0.005
                 and abs(p_margin - mv["margin"]) < 2.0
                 and p_lev == mv["leverage"]):
                 mv["bound_pos_id"] = pos_id
                 return mk
     return None
+
+def auto_bind_single_positions(state, open_positions):
+    """اگه برای یه سیگنال فقط یک پوزیشن باز با همون نماد/ساید باشه، قفلش کن (حتی اگه مارجین/اهرم ریز فرق داشت)."""
+    bound_ids = set()
+    for d_name in ("rf1_positions", "sig_positions", "manual5_positions", "custom_positions", "manual_positions"):
+        for mv in state.get(d_name, {}).values():
+            if isinstance(mv, dict) and mv.get("bound_pos_id"):
+                bound_ids.add(str(mv["bound_pos_id"]))
+    for d_name in ("rf1_positions", "sig_positions", "manual5_positions", "custom_positions", "manual_positions"):
+        for mk, mv in state.get(d_name, {}).items():
+            if mv.get("bound_pos_id"):
+                continue
+            cands = [
+                p for p in open_positions
+                if p.get("symbol") == f"{mv['symbol']}USDT"
+                and p.get("side") == mv["side"]
+                and str(p.get("id")) not in state.get("targets", {})
+                and str(p.get("id")) not in bound_ids
+            ]
+            if len(cands) == 1:
+                pid = str(cands[0]["id"])
+                mv["bound_pos_id"] = pid
+                bound_ids.add(pid)
 
 def handle_release(state, parts):
     if len(parts) < 3: return
@@ -882,7 +904,7 @@ def is_pos_still_open(mv, open_positions):
             continue
         if p["symbol"] == f"{mv['symbol']}USDT" and p["side"] == mv["side"]:
             if bound:
-                return True     # پوزیشنِ قفل‌شده هنوز بازه
+                return True
             p_entry = float(p.get("entryPrice") or 0)
             p_margin = float(p.get("initialMargin") or 0)
             p_lev = float(p.get("leverage") or 0)
@@ -890,7 +912,7 @@ def is_pos_still_open(mv, open_positions):
                 and abs(p_entry - mv["entry"]) / mv["entry"] < 0.005
                 and abs(p_margin - mv["margin"]) < 2.0
                 and p_lev == mv["leverage"]):
-                mv["bound_pos_id"] = pid   # قفلش کن
+                mv["bound_pos_id"] = pid
                 return True
     return False
 
@@ -905,6 +927,7 @@ def manage_positions(state):
     open_positions = [p for p in items if p.get("status") == "OPENED"]
     closed_positions = [p for p in items if p.get("status") == "CLOSED"]
     open_keys = {str(p["id"]) for p in open_positions}
+    auto_bind_single_positions(state, open_positions)
 
     # اتصال سفارش‌های لیمیت به پوزیشن‌های باز
     for tag in list(state.get("limit_orders", {}).keys()):
@@ -1001,7 +1024,6 @@ def manage_positions(state):
                 if price < ex.get("lo", price): ex["lo"] = price
                 if price > ex.get("hi", price): ex["hi"] = price
 
-        # با match_by_key (قفل‌شونده)
         custom_key = match_by_key(state, "custom_positions", pos, symbol, side) if pos_id not in state["targets"] else None
         sig_key = match_by_key(state, "sig_positions", pos, symbol, side) if pos_id not in state["targets"] else None
         m5_key = match_by_key(state, "manual5_positions", pos, symbol, side) if pos_id not in state["targets"] else None
@@ -1010,7 +1032,6 @@ def manage_positions(state):
         user_secured_profit = (is_long and cur_sl >= entry) or (not is_long and 0 < cur_sl <= entry)
         rf = state.setdefault("rf_done", {})
 
-        # AUTO ریسک‌فری روی TP2 + بازگرداندن استاپ در صورت تغییر دستی TP
         if entry > 0 and price > 0 and pos_id in state["targets"]:
             t = state["targets"][pos_id]
             if t.get("is_auto"):
