@@ -10,7 +10,7 @@
             "tp3": 466.29,
             "tp4": 463.69,
             "tp5": 461.09,
-            "current_stage": 0,
+            "current_stage": 1,
             "closed": false,
             "is_auto": true,
             "is_isolated": false,
@@ -32,7 +32,9 @@
     "day_balance": 94.96631165363084,
     "manual_positions": {},
     "custom_positions": {},
-    "rf_done": {},
+    "rf_done": {
+        "2831298224": true
+    },
     "sig_positions": {},
     "sig_dashboard_id": 1508,
     "manual5_positions": {
@@ -50,7 +52,7 @@
                 463.69,
                 461.09
             ],
-            "stage": 0,
+            "stage": 1,
             "rf1": false,
             "missing": 0,
             "created": 1798724449.6246152,
@@ -62,17 +64,17 @@
     "rf1_dashboard_id": 1510,
     "price_ext": {
         "2831298224": {
-            "lo": 469.71,
+            "lo": 469.51,
             "hi": 474.27
         },
         "2831298350": {
-            "lo": 469.71,
+            "lo": 469.51,
             "hi": 474.27
         }
     },
     "hist_check_ts": {
-        "2831298224": 1798729727.9345126,
-        "2831298350": 1798729727.7690716
+        "2831298224": 1798729855.5498543,
+        "2831298350": 1798729853.3159223
     },
     "custom_dashboard_id": 1528
 }
