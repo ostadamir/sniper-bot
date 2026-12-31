@@ -13,25 +13,7 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sig_positions": {
-        "DASH_LONG_36.04_15_38": {
-            "symbol": "DASH",
-            "side": "LONG",
-            "entry": 36.04,
-            "margin": 15.0,
-            "leverage": 38.0,
-            "sl": 35.5,
-            "tps": [
-                36.33,
-                36.78,
-                37.25
-            ],
-            "stage": 1,
-            "missing": 9,
-            "created": 1798714479.855085,
-            "bound_pos_id": "2831295555"
-        }
-    },
+    "sig_positions": {},
     "sig_dashboard_id": 1508,
     "manual5_positions": {},
     "manual5_dashboard_id": 1509,
