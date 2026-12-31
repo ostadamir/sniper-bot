@@ -32,7 +32,7 @@
             ],
             "stage": 1,
             "rf1": false,
-            "missing": 0,
+            "missing": 1,
             "created": 1798724449.6246152,
             "bound_pos_id": "2831298350"
         }
@@ -40,14 +40,7 @@
     "manual5_dashboard_id": 1509,
     "rf1_positions": {},
     "rf1_dashboard_id": 1510,
-    "price_ext": {
-        "2831298350": {
-            "lo": 464.33,
-            "hi": 474.27
-        }
-    },
-    "hist_check_ts": {
-        "2831298350": 1798729853.3159223
-    },
+    "price_ext": {},
+    "hist_check_ts": {},
     "custom_dashboard_id": 1528
 }
