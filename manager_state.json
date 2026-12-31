@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535647,
+    "offset": 209535648,
     "dashboard_id": 1505,
     "auto_dashboard_id": 1506,
     "check_engine_id": 1511,
@@ -13,7 +13,25 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sig_positions": {},
+    "sig_positions": {
+        "BTC_LONG_49201.1_10_28": {
+            "symbol": "BTC",
+            "side": "LONG",
+            "entry": 49201.1,
+            "margin": 10.0,
+            "leverage": 28.0,
+            "sl": 47000.0,
+            "tps": [
+                50600.0,
+                51560.4,
+                52500.0
+            ],
+            "stage": 0,
+            "missing": 0,
+            "created": 1798749697.4145825,
+            "bound_pos_id": "2831304828"
+        }
+    },
     "sig_dashboard_id": 1508,
     "manual5_positions": {},
     "manual5_dashboard_id": 1509,
@@ -25,6 +43,8 @@
             "hi": 49385.2
         }
     },
-    "hist_check_ts": {},
+    "hist_check_ts": {
+        "2831304828": 1798749698.3366172
+    },
     "custom_dashboard_id": 1528
 }
