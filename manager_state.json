@@ -3,7 +3,7 @@
     "pending": {},
     "limit_orders": {},
     "queue_retries": {},
-    "offset": 209535648,
+    "offset": 209535649,
     "dashboard_id": 1505,
     "auto_dashboard_id": 1506,
     "check_engine_id": 1511,
@@ -13,7 +13,23 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sig_positions": {},
+    "sig_positions": {
+        "NEAR_SHORT_2.583_10_47": {
+            "symbol": "NEAR",
+            "side": "SHORT",
+            "entry": 2.583,
+            "margin": 10.0,
+            "leverage": 47.0,
+            "sl": 2.637,
+            "tps": [
+                2.567,
+                2.517
+            ],
+            "stage": 0,
+            "missing": 1,
+            "created": 1798794364.176239
+        }
+    },
     "sig_dashboard_id": 1508,
     "manual5_positions": {},
     "manual5_dashboard_id": 1509,
