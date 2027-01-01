@@ -27,7 +27,7 @@
                 52500.0
             ],
             "stage": 0,
-            "missing": 0,
+            "missing": 1,
             "created": 1798749697.4145825,
             "bound_pos_id": "2831304828"
         }
@@ -37,14 +37,7 @@
     "manual5_dashboard_id": 1509,
     "rf1_positions": {},
     "rf1_dashboard_id": 1510,
-    "price_ext": {
-        "2831304828": {
-            "lo": 49098.4,
-            "hi": 49680.2
-        }
-    },
-    "hist_check_ts": {
-        "2831304828": 1798784503.080977
-    },
+    "price_ext": {},
+    "hist_check_ts": {},
     "custom_dashboard_id": 1528
 }
