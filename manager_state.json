@@ -13,25 +13,7 @@
     "manual_positions": {},
     "custom_positions": {},
     "rf_done": {},
-    "sig_positions": {
-        "BTC_LONG_49201.1_10_28": {
-            "symbol": "BTC",
-            "side": "LONG",
-            "entry": 49201.1,
-            "margin": 10.0,
-            "leverage": 28.0,
-            "sl": 47000.0,
-            "tps": [
-                50600.0,
-                51560.4,
-                52500.0
-            ],
-            "stage": 0,
-            "missing": 9,
-            "created": 1798749697.4145825,
-            "bound_pos_id": "2831304828"
-        }
-    },
+    "sig_positions": {},
     "sig_dashboard_id": 1508,
     "manual5_positions": {},
     "manual5_dashboard_id": 1509,
